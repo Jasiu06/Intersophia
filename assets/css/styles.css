@@ -1,13 +1,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Dosis:wght@200..800&family=League+Spartan:wght@100..900&display=swap');
 
 :root{
+  /* Old colore scheme WIP  
   --brand-orange: #D66C2C;
   --brand-blue: #4A93C3;
 
   --brand-economy: #1a8040;
   --brand-sociology: #c3b64a;
   --brand-politology: #d62c41;
-  --brand-philosophy: #7a4ac3;
+  --brand-philosophy: #7a4ac3; */
+
+  --brand-orange: #D66C2C;
+  --brand-red: #a0243cff;
+  
+  --brand-blue: #4A93C3;
+  --brand-sharper-blue: #2fc4ff;
+
+  --brand-economy: #24a04aff;
+  --brand-sociology: #ffeb65ff;
+  --brand-politology: #cc2549ff;
+  --brand-philosophy: #8824a0ff;
   
   --white: #FFFFFF;
   --black: #000000;
