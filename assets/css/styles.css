@@ -412,6 +412,7 @@ main {
 }
 
 .question-section-header {
+  font-family: var(--font-header) !important;
   text-transform: uppercase;
   font-weight: 600;
   padding-block: calc(var(--content-gap) / 3);
