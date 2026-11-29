@@ -13,7 +13,7 @@
   --brand-philosophy: #8824a0;
   
   --white: #FFFFFF;
-  --black: #000000;
+  --black: #121212;
   --grey: #595959;
   --lightgrey: #bfbfbf;
 
@@ -59,22 +59,23 @@
   --font-3xl: clamp(32px, 3.0vw, 40px);    /* Tytuł główny / numer wydania (h1) */
 }
 
+/* Light theme */
 body.light-theme {
-  --accent-color: var(--brand-light-blue);
-  --accent-color-2: var(--brand-blue);
+  --accent-color: var(--brand-blue);
+  --accent-color-2: var(--brand-light-blue);
   --bg: var(--white);
   --text: var(--black);
   --card-bg: var(--brand-blue);
   --lightgrey: var(--grey);
 }
 
-body.light-theme .menu {
+body.light-theme .menu a {
   --accent-color: var(--black);
 }
 
 *, *::before, *::after {
   transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform, accent-color;
-  transition-duration: 0.5s;
+  transition-duration: 0.6s;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -117,7 +118,6 @@ a {
   display: inline;
   color: var(--accent-color);
   text-decoration: none;
-  transition: all 0.2s ease-in-out;
 }
 
 a:hover {
@@ -182,11 +182,13 @@ header {
 }
 
 .logo-link {
+  position: relative;
   display: block;
   height: calc(var(--header-height) - 1.5 * var(--header-gap));
   aspect-ratio: 1027 / 257;
   width: auto;
-  background-image: linear-gradient(10deg, var(--accent-color-2) 0%, var(--accent-color) 70%);;
+  background-color: var(--accent-color);
+
   -webkit-mask-image: var(--logo-url);
   mask-image: var(--logo-url);
   -webkit-mask-size: contain;
@@ -195,6 +197,18 @@ header {
   mask-repeat: no-repeat;
   -webkit-mask-position: left center;
   mask-position: left center;
+}
+
+.logo-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(0deg, var(--accent-color-2) 0%, var(--accent-color) 90%);
+  opacity: 0;
+}
+
+.logo-link:hover::after {
+  opacity: 1;
 }
 
 /* Menu */
