@@ -398,6 +398,7 @@ main {
   grid-template-columns: 2fr 5fr;
   gap: var(--content-gap);
   font-size: var(--font-md);
+  font-family: var(--font-text);
   line-height: 1.1;
 }
 
@@ -413,7 +414,7 @@ main {
 .question-section-header {
   text-transform: uppercase;
   font-weight: 600;
-  padding-block: calc(var(--content-gap) / 2);
+  padding-block: calc(var(--content-gap) / 3);
 }
 
 .side-link {
@@ -424,9 +425,8 @@ main {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  padding-left: calc(0.25 * var(--content-gap));
+  padding-left: calc(0.5 * var(--content-gap));
   color: var(--text);
-  padding-block: calc(var(--content-gap) / 2);
 }
 
 .side-link:hover span {
@@ -437,7 +437,7 @@ main {
 
 .question-answer,
 .question-answer p,
-.question-answer li {
+.question-answer ul {
   font-size: var(--font-lg);
   padding-block: calc(var(--content-gap) / 2);
   line-height: 1.5;
