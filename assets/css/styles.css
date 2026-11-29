@@ -399,8 +399,7 @@ main {
 
 .question-sidebar {
   padding: var(--content-gap) 0px;
-  font-size: var(--font-lg);
-  font-weight: 600;
+  font-size: var(--font-md);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -409,6 +408,8 @@ main {
 
 .question-section-header {
   text-transform: uppercase;
+  font-weight: 600;
+  font-size: var(--font-md);
 }
 
 .side-link {
@@ -431,8 +432,13 @@ main {
 
 .question-display {
   padding: calc(0.5 * var(--content-gap));
-  font-size: var(--font-xl);
   line-height: 1.5;
+}
+
+.question-display p,
+.question-display li {
+  font-size: var(--font-lg);
+  padding-block: 5px;
 }
 
 /* ===== FOOTER ===== */
@@ -447,7 +453,7 @@ footer {
 }
 
 .footer-content {
-  background-color: #d62c41;
+  text-align: center;
   width: 100%;
   color: var(--text);
 }
