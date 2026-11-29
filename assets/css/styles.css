@@ -32,6 +32,7 @@
 
   --page-width: min(1300px, 92vw);
   --header-height: clamp(80px, 12vw, 150px);
+  --footer-height: clamp(40px, 6vw, 75px);
   --header-gap: clamp(12px, 2vw, 25px);
   --content-gap: clamp(14px, 2vw, 20px);
   --social-size: clamp(90px, 10vw, 120px);
@@ -411,6 +412,7 @@ main {
 .question-section-header {
   text-transform: uppercase;
   font-weight: 600;
+  padding-block: calc(var(--content-gap) / 2);
 }
 
 .side-link {
@@ -423,6 +425,7 @@ main {
   cursor: pointer;
   padding-left: calc(0.25 * var(--content-gap));
   color: var(--text);
+  padding-block: calc(var(--content-gap) / 2);
 }
 
 .side-link:hover span {
@@ -431,30 +434,21 @@ main {
   color: var(--accent-color);
 }
 
-.question-display {
-  font-size: var(--font-lg) !important;
-  padding: calc(0.5 * var(--content-gap));
+.question-answer,
+.question-answer p,
+.question-answer li {
+  font-size: var(--font-lg);
+  padding-block: calc(var(--content-gap) / 2);
   line-height: 1.5;
 }
 
-.question-display p,
-.question-display li {
-  padding-block: 5px;
-}
-
 /* ===== FOOTER ===== */
-footer {
+.footer-content {
   font-family: var(--font-header);
   max-width: var(--page-width);
+  height: var(--footer-height);
   width: 100%;
-  margin: auto;
-  padding: 20px 0;
   display: flex;
-  gap: var(--header-gap)
-}
-
-.footer-content {
-  text-align: center;
-  width: 100%;
-  color: var(--text);
+  align-items: center;
+  justify-content: center;
 }

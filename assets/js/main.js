@@ -312,7 +312,8 @@ toggleBtn.addEventListener('click', () => {
     dom.viewer.setAttribute('tabindex', '0');
     dom.viewer.dataset.questionId = entry.id;
     dom.viewer.setAttribute('aria-label', entry.question);
-    dom.viewer.innerHTML = formatMarkdown(entry.answer);
+    
+    dom.viewer.innerHTML = `<div class="question-answer">${formatMarkdown(entry.answer)}</div>`;
 
     dom.viewer.classList.remove('content-fade-out');
     if (!prefersReducedMotion()) {
