@@ -17,6 +17,7 @@
 
   /* Page / theme tokens (dark as default) */
   --accent-color: var(--brand-orange);
+  accent-color: var(--accent-color);
   --page-bg: var(--black);
   --main-bg: var(--black);
 
@@ -66,9 +67,9 @@ body.light-theme .menu {
 }
 
 html body {
-  accent-color: var(--accent-color);
   min-height: 100vh;
   margin: 0;
+  min-height: calc(100vh - (--header-height) - var(--footer-height))
   font-family: var(--font-text);
   font-size: var(--font-base);
   background: var(--bg);
