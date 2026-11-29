@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Intersophia — Strona główna</title>
+  <meta name="description" content="Strona internetowa SKN Intersophia" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Intersophia — Strona główna" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/Intersophia/assets/favicon.png" />
+  <meta name="theme-color" content="#EF7321">
+
+  <meta property="og:description" content="Strona internetowa SKN Intersophia" />
+  <meta property="og:site_name" content="Intersophia" />
+  <meta property="og:locale" content="pl_PL" />
+
+  <!-- styles + optional script -->
+  <link rel="icon" href="/Intersophia/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/Intersophia/assets/css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@200..800&family=League+Spartan:wght@100..900&display=swap" rel="stylesheet">
+  <script src="/Intersophia/assets/js/main.js" defer></script>
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="bar">
+        <div class="logo-banner">
+            <a href="/Intersophia/" 
+            class="logo-link" 
+            aria-label="Strona główna"
+            style="--logo-url: url('/Intersophia/assets/logo.svg');">
+            </a>
+        </div>
+        <div class="menu">
+            <div class="menu-item"><a href="#">Działalność</a></div>
+            <div class="menu-item"><a href="#">Artykuły</a></div>
+            <div class="menu-item"><a href="/Intersophia/o-nas/">O nas</a></div>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-toggle"></button>
+        <a class="member-avatar">J</a>
+    </div>
+</header>
+
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main>
+    <div class="container">
+	<div class="main-content">
+		<!-- ===== MAIN CONTENT CARDS ===== -->
+		<div class="main-content-card">
+			<p class="main-content-preheader">Poprzednie wydarzenie</p>
+			<div class="main-content-card-grid">
+				<div class="main-card duotone-box" id="main-card-1" style="--card-bg: var(--brand-economy);">
+					<div class="duotone-bg"></div>
+					<p class="main-card-header">Od przybytku głowa boli</p>
+					<p class="main-card-subheader">Ekonomia nadmiaru. Andrzej Leder.</p>
+					<p class="main-card-date">4 XI 2026</p>
+				</div>
+				<div class="main-card duotone-box" id="main-card-2" style="--card-bg: var(--brand-philosophy);">
+					<div class="duotone-bg"></div>
+					<p class="main-card-header">Czy AI może się obrazić?</p>
+					<p class="main-card-subheader"></p>
+					<p class="main-card-date">28 X 2026</p>
+				</div>
+			</div>
+		</div>
+		<!-- ===== MAIN CONTENT NEXT EVENT ===== -->
+		<div class="main-content-next-event">
+			<p class="main-content-preheader">Nadchodzące wydarzenie</p>
+			<div class="main-content-next-event-box duotone-box" style="--card-bg: var(--brand-sociology);">
+				<div class="duotone-bg"></div>
+				<p class="main-content-next-event-header">Najstarszy zawód świata: Czy artyści są nam winni sztukę?</p>
+				<p class="main-content-next-event-info">25 XI 2026, 18:30 | Sala 319 bud. C</p>
+				<p class="main-content-next-event-description">Kim jesteś, jeśli płacą ci za to, aby zadowalać? Czy możemy wywierać presję na G.R.R. Martinie, żeby pisał nam kolejne książki? Czy możemy oczekiwać, żeby obraz był obiektywnie piękny i prosty do interpretacji? Co z kradzieżą? Czy istnieje etyczne piractwo? Na najbliższym spotkaniu porozmawiamy szeroko o najstarszym zawodzie świata... artystach</p>
+			</div>
+		</div>
+		<!-- ===== MAIN CONTENT ABOUT ===== -->
+		<div class="main-content-about">
+			<p class="main-content-preheader">O nas</p>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+			<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+		</div>
+	</div>
+</div>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="footer-content">
+    <a class="footer-uep mask-icon"
+    href="https://ue.poznan.pl"
+    target="_blank" rel="noopener"
+    aria-label="Uniwersytet Ekonomiczny w Poznaniu"
+    style="--mask-url: url('/Intersophia/assets/logo-uep.svg');"></a>
+
+        <address class="footer-contact">
+            <p class="footer-heading">Kontakt</p>
+            <ul>
+                
+                <li><span>E-mail:</span> <a href="mailto:adres@example.com">adres@example.com</a></li>
+                
+                <li><span>Adres:</span> <a href="https://maps.google.com/?q=Al.+Niepodległości+10+Poznań">Al. Niepodległości 10, Poznań</a></li>
+                
+            </ul>
+        </address>
+
+        <p class="footer-authors">© 2026 | DESIGNED BY <a href="https://www.linkedin.com/in/krzysztof-durczak/" target="_blank" rel="noopener">KRZYSZTOF DURCZAK</a> | <a href="https://github.com/Jasiu06" target="_blank" rel="noopener">JAN SOCHA</a></p>
+
+        <div class="footer-socials">
+            
+            <a class="mask-icon" href="https://www.facebook.com/intersophia" target="_blank" rel="noopener" aria-label="Facebook"
+                style="--mask-url: url('/Intersophia/assets/images/icons-socials/Facebook.svg'); --social-color: #1877F2;"></a>
+            
+            <a class="mask-icon" href="https://m.me/ch/Abb04z6Dhz7iKNfP/" target="_blank" rel="noopener" aria-label="Messenger"
+                style="--mask-url: url('/Intersophia/assets/images/icons-socials/Messenger.svg'); --social-color: #0099FF;"></a>
+            
+            <a class="mask-icon" href="https://www.instagram.com/skn.intersophia/" target="_blank" rel="noopener" aria-label="Instagram"
+                style="--mask-url: url('/Intersophia/assets/images/icons-socials/instagram.svg'); --social-color: #E4405F;"></a>
+            
+            <a class="mask-icon" href="https://1drv.ms/o/c/6656db8f5421060d/EnO98xyOcmhJuqjap9eDRn0BdEY9alkwBZRFfdJh7QPxWw?e=xREEa6" target="_blank" rel="noopener" aria-label="OneNote"
+                style="--mask-url: url('/Intersophia/assets/images/icons-socials/OneNote.svg'); --social-color: #7719AA;"></a>
+            
+            <a class="mask-icon" href="https://discord.gg/ychQX2tNx" target="_blank" rel="noopener" aria-label="Discord"
+                style="--mask-url: url('/Intersophia/assets/images/icons-socials/Discord.svg'); --social-color: #5865F2;"></a>
+            
+        </div>
+    </div>
+</footer>
+</body>
+</html>

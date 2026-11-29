@@ -1,25 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Dosis:wght@200..800&family=League+Spartan:wght@100..900&display=swap');
 
 :root{
-  /* Old colore scheme WIP  
-  --brand-orange: #D66C2C;
-  --brand-blue: #4A93C3;
-
-  --brand-economy: #1a8040;
-  --brand-sociology: #c3b64a;
-  --brand-politology: #d62c41;
-  --brand-philosophy: #7a4ac3; */
-
   --brand-orange: #D66C2C;
   --brand-red: #a0243cff;
   
-  --brand-blue: #4A93C3;
-  --brand-sharper-blue: #2fc4ff;
+  --brand-blue: #2c96d6;
+  --brand-light-blue: #81c5e4;
 
-  --brand-economy: #24a04aff;
-  --brand-sociology: #ffeb65ff;
-  --brand-politology: #cc2549ff;
-  --brand-philosophy: #8824a0ff;
+  --brand-economy: #1a8040;
+  --brand-sociology: #ffeb65;
+  --brand-politology: #cc2549;
+  --brand-philosophy: #8824a0;
   
   --white: #FFFFFF;
   --black: #000000;
@@ -29,6 +20,7 @@
   /* Page / theme tokens (dark as default) */
   --accent-color: var(--brand-orange);
   accent-color: var(--accent-color);
+  --accent-color-2: var(--brand-red);
   --page-bg: var(--black);
   --main-bg: var(--black);
 
@@ -68,7 +60,8 @@
 }
 
 body.light-theme {
-  --accent-color: var(--brand-blue);
+  --accent-color: var(--brand-light-blue);
+  --accent-color-2: var(--brand-blue);
   --bg: var(--white);
   --text: var(--black);
   --card-bg: var(--brand-blue);
@@ -104,8 +97,7 @@ html body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--accent-color);
-  border-radius: 9999px;
+  background-image: linear-gradient(180deg, var(--accent-color), var(--accent-2));
 }
 
 *, *::before, *::after {
@@ -130,7 +122,7 @@ a {
 
 a:hover {
   text-decoration-line: underline;
-  opacity: 0.8;
+  color: var(--accent-color-2);
   text-underline-offset: 1.5px;
 }
 
@@ -194,7 +186,7 @@ header {
   height: calc(var(--header-height) - 1.5 * var(--header-gap));
   aspect-ratio: 1027 / 257;
   width: auto;
-  background-color: var(--accent-color);
+  background-image: linear-gradient(10deg, var(--accent-color-2) 0%, var(--accent-color) 70%);;
   -webkit-mask-image: var(--logo-url);
   mask-image: var(--logo-url);
   -webkit-mask-size: contain;
@@ -235,7 +227,7 @@ header {
 }
 
 .theme-toggle:hover {
-  opacity: 0.8;
+  background-color: var(--accent-color-2);
   transform: scale(1.08);
 }
 
@@ -428,7 +420,6 @@ main {
 .side-link:hover span {
   text-decoration: underline;
   text-underline-offset: 1.5px;
-  color: var(--accent-color);
 }
 
 .question-answer,
