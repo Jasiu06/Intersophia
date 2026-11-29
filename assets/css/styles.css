@@ -238,7 +238,7 @@ header {
 
 /* ===== MAIN CONTENT ===== */
 main {
-  min-height: calc(100vh - (--header-height) - var(--footer-height))
+  min-height: calc(100vh - var(--header-height) - var(--footer-height) - var(--header-gap));
   max-width: var(--page-width);
   width: 100%;
   margin: auto;
