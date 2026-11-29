@@ -96,6 +96,10 @@ h1, h2, h3, h4, p, a {
   overflow-wrap: break-word;
 }
 
+ul {
+  margin-bloc: 0px;
+}
+
 /* ===== LINKS ===== */
 a {
   display: inline;
