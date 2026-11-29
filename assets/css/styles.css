@@ -48,15 +48,13 @@
 }
 
 body.light-theme {
-  --icon-color: var(--brand-blue) !important;
   --accent-color: var(--brand-blue);
   --bg: var(--white);
   --text: var(--black);
   --card-bg: var(--brand-blue);
 }
 
-body.light-theme .menu,
-body.light-theme .logo-banner {
+body.light-theme .menu {
   --accent-color: var(--black);
 }
 
@@ -165,12 +163,20 @@ header {
   justify-content: flex-start;
 }
 
-.logo-banner .logo {
-  --icon-color: var(var(--accent-color));
-  max-height: calc(var(--header-height) - 1.5 * var(--header-gap));
-  height: 100%;
-  width: auto;
+.logo-link {
   display: block;
+  height: calc(var(--header-height) - 1.5 * var(--header-gap));
+  aspect-ratio: 1027 / 257;
+  width: auto;
+  background-color: var(--accent-color);
+  -webkit-mask-image: var(--logo-url);
+  mask-image: var(--logo-url);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: left center;
+  mask-position: left center;
 }
 
 /* Menu */
@@ -195,7 +201,7 @@ header {
   appearance: none;
   border: none;
   cursor: pointer;
-  width: calc(4 * var(--header-gap));
+  width: calc(3 * var(--header-gap));
   height: var(--header-height);
   background-color: var(--accent-color);
   -webkit-mask: url("../images/theme-toggle.svg") no-repeat center / contain;
@@ -234,9 +240,8 @@ main {
 
 .container {
   max-width: calc(var(--page-width) - 2 * var(--content-gap));
-  width: 100%;
+  width: 95%;
   margin: auto;
-  padding: 0 var(--content-gap);
 }
 
 /* ===== MAIN PAGE CONTENT ===== */
@@ -381,7 +386,53 @@ main {
 
 .main-content-about-sidebar {
   grid-area: sidebar;
-  background-color: red;
+  background-color: blue;
+}
+
+/* ===== ABOUT US PAGE ===== */
+.about-content {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2fr 5fr;
+  gap: var(--content-gap);
+}
+
+.question-sidebar {
+  padding: var(--content-gap) 0px;
+  font-size: var(--font-lg);
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(0.5 * var(--content-gap));
+}
+
+.question-section-header {
+  text-transform: uppercase;
+}
+
+.side-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding-left: calc(0.25 * var(--content-gap));
+  color: var(--text);
+}
+
+.side-link:hover span {
+  text-decoration: underline;
+  text-underline-offset: 1.5px;
+  color: var(--accent-color);
+}
+
+.question-display {
+  padding: calc(0.5 * var(--content-gap));
+  font-size: var(--font-xl);
+  line-height: 1.5;
 }
 
 /* ===== FOOTER ===== */
