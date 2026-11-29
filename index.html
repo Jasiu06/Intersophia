@@ -1,79 +1,66 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Intersophia</title>
-  <meta name="description" content="Prosty landing page FAQ w stylu OneNote, responsywny i gotowy na GitHub Pages." />
+---
+layout: default
+title: Strona główna
+---
 
-  <!-- styles + optional script -->
-  <link rel="icon" href="assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="assets/css/styles.css">
-  <script src="assets/js/content.js" defer></script>
-  <script src="assets/js/main.js" defer></script>
-</head>
-<body>
-  <!-- ===== HEADER with full-width banner logo (SVG) ===== -->
-  <header>
-    <div class="bar">
-      <div class="logo-banner">
-        <svg class="logo" viewBox="0 0 1027 257" role="img" aria-label="Logo">
-          <use href="assets/logo.svg"/>
-        </svg>
-      </div>
-    </div>
-  </header>
-
-  <!-- ===== MAIN CONTENT ===== -->
-  <main class="container">
-    <section class="layout-main">
-      <nav class="socials socials-desktop card-surface" aria-label="Szybkie linki">
-        <a class="icon-btn" href="https://www.facebook.com/intersophia" target="_blank" rel="noopener" aria-label="Facebook">
-          <img src="assets/Facebook.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" href="https://m.me/ch/Abb04z6Dhz7iKNfP/" target="_blank" rel="noopener" aria-label="Messenger">
-          <img src="assets/Messenger.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" href="https://www.instagram.com/skn.intersophia/" target="_blank" rel="noopener" aria-label="Instagram">
-          <img src="assets/instagram.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" href="https://1drv.ms/o/c/6656db8f5421060d/EnO98xyOcmhJuqjap9eDRn0BdEY9alkwBZRFfdJh7QPxWw?e=xREEa6" target="_blank" rel="noopener" aria-label="OneNote">
-          <img src="assets/OneNote.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" href="https://discord.gg/ychQX2tNx" target="_blank" rel="noopener" aria-label="Discord">
-          <img src="assets/Discord.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-      </nav>
-      <div class="main-content">
-        <div class="question-display" id="contentInner" role="region" aria-live="polite"></div>
-      </div>
-      <div class="sidebar card-surface" id="sidebar" role="navigation" aria-label="Nawigacja po pytaniach"></div>
-    </section>
-
-    <section class="mobile" aria-label="Widok mobilny">
-      <nav class="socials socials-mobile card-surface" aria-label="Szybkie linki">
-        <a class="icon-btn" href="https://www.facebook.com/intersophia" target="_blank" rel="noopener" aria-label="Facebook">
-          <img src="assets/Facebook.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" href="https://m.me/intersophia" target="_blank" rel="noopener" aria-label="Messenger">
-          <img src="assets/Messenger.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" href="https://www.instagram.com/skn.intersophia/" target="_blank" rel="noopener" aria-label="Instagram">
-          <img src="assets/instagram.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" href="https://1drv.ms/o/c/6656db8f5421060d/EnO98xyOcmhJuqjap9eDRn0BdEY9alkwBZRFfdJh7QPxWw?e=xREEa6" target="_blank" rel="noopener" aria-label="OneNote">
-          <img src="assets/OneNote.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" href="https://discord.gg/ychQX2tNx" target="_blank" rel="noopener" aria-label="Discord">
-          <img src="assets/Discord.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-      </nav>
-
-      <div class="accordion" id="mobileAccordion"></div>
-      <div class="mobile-footer card-surface">
-
-      </div>
-    </section>
-  </main>
-</body>
-</html>
+<div class="container">
+	<div class="main-content">
+		<!-- ===== MAIN CONTENT CARDS ===== -->
+		<div class="main-content-card">
+			<p class="main-content-preheader">Poprzednie wydarzenie</p>
+			<div class="main-content-card-grid">
+				<div class="main-card duotone-box" id="main-card-1" style="--card-bg: var(--brand-economy);">
+					<div class="duotone-bg"></div>
+					<p class="main-card-header">Od przybytku głowa boli</p>
+					<p class="main-card-subheader">Ekonomia nadmiaru. Andrzej Leder.</p>
+					<p class="main-card-date">4 XI 2026</p>
+				</div>
+				<div class="main-card duotone-box" id="main-card-2" style="--card-bg: var(--brand-philosophy);">
+					<div class="duotone-bg"></div>
+					<p class="main-card-header">Czy AI może się obrazić?</p>
+					<p class="main-card-subheader"></p>
+					<p class="main-card-date">28 X 2026</p>
+				</div>
+			</div>
+		</div>
+		<!-- ===== MAIN CONTENT NEXT EVENT ===== -->
+		<div class="main-content-next-event">
+			<p class="main-content-preheader">Nadchodzące wydarzenie</p>
+			<div class="main-content-next-event-box duotone-box" style="--card-bg: var(--brand-sociology);">
+				<div class="duotone-bg"></div>
+				<p class="main-content-next-event-header">Najstarszy zawód świata: Czy artyści są nam winni sztukę?</p>
+				<p class="main-content-next-event-info">25 XI 2026, 18:30 | Sala 319 bud. C</p>
+				<p class="main-content-next-event-description">Kim jesteś, jeśli płacą ci za to, aby zadowalać? Czy możemy wywierać presję na G.R.R. Martinie, żeby pisał nam kolejne książki? Czy możemy oczekiwać, żeby obraz był obiektywnie piękny i prosty do interpretacji? Co z kradzieżą? Czy istnieje etyczne piractwo? Na najbliższym spotkaniu porozmawiamy szeroko o najstarszym zawodzie świata... artystach</p>
+			</div>
+		</div>
+		<!-- ===== MAIN CONTENT ABOUT ===== -->
+		<div class="main-content-about">
+			<p class="main-content-preheader">O nas</p>
+			<div class="main-content-about-layout">
+				<div class="main-content-about-socials">
+					<a href="https://www.facebook.com/intersophia" target="_blank" rel="noopener" aria-label="Facebook">
+						<img src="assets/images/icons-socials/facebook.svg" alt="" aria-hidden="true" loading="lazy">
+					</a>
+					<a href="https://m.me/ch/Abb04z6Dhz7iKNfP/" target="_blank" rel="noopener" aria-label="Messenger">
+						<img src="assets/images/icons-socials/messenger.svg" alt="" aria-hidden="true" loading="lazy">
+					</a>
+					<a href="https://www.instagram.com/skn.intersophia/" target="_blank" rel="noopener" aria-label="Instagram">
+						<img src="assets/images/icons-socials/instagram.svg" alt="" aria-hidden="true" loading="lazy">
+					</a>
+					<a href="https://1drv.ms/o/c/6656db8f5421060d/EnO98xyOcmhJuqjap9eDRn0BdEY9alkwBZRFfdJh7QPxWw?e=xREEa6" target="_blank" rel="noopener" aria-label="OneNote">
+						<img src="assets/images/icons-socials/OneNote.svg" alt="" aria-hidden="true" loading="lazy">
+					</a>
+					<a href="https://discord.gg/ychQX2tNx" target="_blank" rel="noopener" aria-label="Discord">
+						<img src="assets/images/icons-socials/discord.svg" alt="" aria-hidden="true" loading="lazy">
+					</a>
+				</div>
+				<div class="main-content-about-content">
+					<p id="contentInner">Test</p>
+				</div>
+				<div class="main-content-about-sidebar" id="sidebar"></div>
+			</div>
+		</div>
+	</div>
+	<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+	<a href="test">Test Link</a>
+</div>
