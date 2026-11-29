@@ -68,7 +68,6 @@ body.light-theme .menu {
 html body {
   min-height: 100vh;
   margin: 0;
-  min-height: calc(100vh - (--header-height) - var(--footer-height))
   font-family: var(--font-text);
   font-size: var(--font-base);
   background: var(--bg);
@@ -235,6 +234,7 @@ header {
 
 /* ===== MAIN CONTENT ===== */
 main {
+  min-height: calc(100vh - (--header-height) - var(--footer-height))
   max-width: var(--page-width);
   width: 100%;
   margin: auto;
