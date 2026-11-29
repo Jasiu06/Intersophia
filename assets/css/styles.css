@@ -147,7 +147,7 @@ header {
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  padding: 10px var(--header-gap);
+  padding: 0px var(--header-gap) calc(0.5 * var(--header-gap));
   margin: 0 auto;
   min-height: var(--header-height);
   height: auto;
