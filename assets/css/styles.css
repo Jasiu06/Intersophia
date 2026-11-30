@@ -13,7 +13,7 @@
   --brand-philosophy: #8824a0;
   
   --white: #FFFFFF;
-  --black: #121212;
+  --black: #000000;
   --grey: #595959;
   --lightgrey: #bfbfbf;
 
@@ -474,7 +474,8 @@ footer {
   grid-area: uep;
   justify-self: start;
   display: block;
-  height: var(--footer-logo-height);
+  width: 100%;
+  max-height: var(--footer-logo-height);
   aspect-ratio: 121.796 / 45.844;
   -webkit-mask-position: left center;
   mask-position: left center;
@@ -548,6 +549,14 @@ footer {
   .footer-content {
     gap: calc(0.75 * var(--content-gap));
     grid-template: "uep" "contact" "socials" "authors" / 1fr;
+    height: calc(1.5 * var(--footer-social-size));
+  }
+
+  .footer-uep {
+    max-height: calc(1.5 * var(--footer-logo-height));
+  }
+
+  .footer-socials a {
     height: calc(1.5 * var(--footer-social-size));
   }
 
