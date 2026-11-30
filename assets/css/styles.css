@@ -98,7 +98,7 @@ html body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-image: linear-gradient(180deg, var(--accent-color), var(--accent-2));
+  background-image: linear-gradient(180deg, var(--accent-color), var(--accent-color-2));
 }
 
 *, *::before, *::after {
@@ -110,7 +110,7 @@ h1, h2, h3, h4, p, a {
 }
 
 ul {
-  margin-bloc: 0px;
+  margin-block: 0px;
 }
 
 /* ===== LINKS ===== */
@@ -143,7 +143,6 @@ h6 { font-size: var(--font-base); font-weight: 600; }
 
 p {
   margin: 0;
-  padding-block: ;
   font-family: var(--font-text);
   font-size: var(--font-base);
   line-height: 1.5;
@@ -437,13 +436,13 @@ main {
 }
 
 .question-answer,
+.question-answer,
 .question-answer p,
 .question-answer ul {
   font-size: var(--font-lg);
-  top-margin: var(--p-margin-top);
+  margin-top: var(--p-margin-top);
   line-height: 1.5;
 }
-
 /* ===== FOOTER ===== */
 
 footer {
