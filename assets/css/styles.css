@@ -722,6 +722,10 @@ footer {
     height: calc(1.5 * var(--footer-social-size));
   }
 
+  .footer-socials {
+    height: calc(1.6 * var(--footer-social-size));
+  }
+
   .footer-socials a {
     width: calc(1.25 * var(--footer-social-size));
     height: calc(1.25 * var(--footer-social-size));
