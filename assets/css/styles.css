@@ -15,7 +15,7 @@
 
   /* Neutral Colors */
   --white: #FFFFFF;
-  --black: #121212;
+  --black: #000000;
   --grey: #595959;
   --lightgrey: #bfbfbf;
   --dark-slate: #142a3a;
@@ -581,7 +581,7 @@ footer {
   justify-self: start;
   display: block;
   height: var(--footer-logo-height);
-  aspect-ratio: var(--footer-logo-ratio);
+  aspect-ratio: 121.796 / 45.844;
   -webkit-mask-position: left center;
   mask-position: left center;
 }
@@ -717,5 +717,11 @@ footer {
   .footer-content {
     gap: calc(0.75 * var(--content-gap));
     grid-template: "uep" "contact" "socials" "authors" / 1fr;
+    height: calc(1.5 * var(--footer-social-size));
+  }
+
+  .footer-socials a {
+    width: calc(1.25 * var(--footer-social-size));
+    height: calc(1.25 * var(--footer-social-size));
   }
 }
