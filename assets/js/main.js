@@ -7,10 +7,9 @@ if (localStorage.getItem('theme') === 'light') {
   body.classList.add('light-theme');
 }
 
-toggleBtn.addEventListener('click', () => {
+toggleBtn?.addEventListener('click', () => {
   body.classList.toggle('light-theme');
-  const isLight = body.classList.contains('light-theme');
-  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  localStorage.setItem('theme', body.classList.contains('light-theme') ? 'light' : 'dark');
 });
 
 // ===== FAQ APP =====
@@ -508,12 +507,12 @@ toggleBtn.addEventListener('click', () => {
     }
   }
 
-  /**
-   * Navigates to a specific question by index with wrap-around and sets focus
-   * @function navigateToQuestion
-   * @param {number} targetIndex - Target index in questionIds array
-   * @param {string[]} questionIds - Ordered array of question IDs
-   */
+/**
+* Navigates to a specific question by index with wrap-around and sets focus
+* @function navigateToQuestion
+* @param {number} targetIndex - Target index in questionIds array
+* @param {string[]} questionIds - Ordered array of question IDs
+*/
   function navigateToQuestion(targetIndex, questionIds) {
     let wrappedIndex = targetIndex;
     if (targetIndex >= questionIds.length) {
@@ -613,3 +612,53 @@ toggleBtn.addEventListener('click', () => {
     console.error('Failed to load FAQ data from faq-data.json:', error);
   }
 })();
+
+/**
+- Initializes the mobile hamburger menu toggle and close listeners (link click, Escape key, outside click)
+- @function initMobileMenu
+ */
+function initMobileMenu() {
+  const menuToggle = document.getElementById('menu-toggle') || document.querySelector('.menu-toggle');
+  const mainMenu = document.getElementById('main-menu') || document.querySelector('.menu');
+
+  if (!menuToggle || !mainMenu || menuToggle.dataset.menuInit === 'true') return;
+  menuToggle.dataset.menuInit = 'true';
+
+  /**
+  - Toggles the mobile navigation menu state and updates ARIA attributes
+  - @function toggleMenu
+  - @param {boolean} [forceState] - Optional explicit state (`true` to open, `false` to close)
+   */
+  const toggleMenu = (forceState) => {
+    const isOpen = typeof forceState === 'boolean'
+      ? forceState
+      : menuToggle.getAttribute('aria-expanded') !== 'true';
+
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.setAttribute('aria-label', isOpen ? 'Zamknij menu' : 'Otwórz menu');
+    mainMenu.classList.toggle('is-open', isOpen);
+  };
+
+  menuToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  mainMenu.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => toggleMenu(false));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleMenu(false);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('header')) toggleMenu(false);
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initMobileMenu);
+} else {
+  initMobileMenu();
+}
