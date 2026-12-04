@@ -26,6 +26,7 @@
   --bg: var(--black);
   --text: var(--white);
   --text-muted: var(--lightgrey);
+  --footer-muted-color: var(--grey);
   accent-color: var(--accent-color);
 
   /* Motion & UI Tokens */
