@@ -125,6 +125,7 @@ body.light-theme {
   --bg: var(--white);
   --text: var(--black);
   --text-muted: var(--grey);
+  --footer-muted-color: var(--grey);
   --card-bg: var(--brand-blue);
   --header-link-color: var(--black);
   --header-avatar-color: var(--brand-blue);
