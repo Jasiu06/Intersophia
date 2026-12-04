@@ -581,7 +581,7 @@ footer {
   justify-self: start;
   display: block;
   height: var(--footer-logo-height);
-  aspect-ratio: 121.796 / 45.844;
+  aspect-ratio: var(--footer-logo-ratio);
   -webkit-mask-position: left center;
   mask-position: left center;
 }
