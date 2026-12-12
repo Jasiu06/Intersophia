@@ -50,4 +50,4 @@ class RoutingTests(MembershipTestCase):
             self.assertEqual(url_for("panel.index", widok="adnotacje"), "/panel?widok=adnotacje")
             self.assertEqual(url_for("panel.index", publiczny_wycinek="test"), "/panel?publiczny_wycinek=test")
         self.assertEqual(self.app.cli.list_commands(None),
-                             ["bootstrap-guardian", "init-db", "invite", "purge-invitation-history"])
+                             ["bootstrap-guardian", "close-account", "init-db", "invite", "purge-invitation-history"])
