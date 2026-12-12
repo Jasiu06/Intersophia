@@ -9,6 +9,7 @@ def list_members(connection, removed):
         "FROM users u LEFT JOIN user_access a ON a.user_id=u.id "
         "LEFT JOIN member_profiles p ON p.user_id=u.id "
         "WHERE (a.revoked_at IS NOT NULL)=? "
+        "AND NOT EXISTS (SELECT 1 FROM closed_accounts c WHERE c.user_id=u.id) "
         "ORDER BY NULLIF(TRIM(u.name),'') IS NULL, u.name COLLATE NOCASE, u.id",
         (removed,),
     ).fetchall()

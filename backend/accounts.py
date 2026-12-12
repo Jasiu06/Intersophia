@@ -8,10 +8,12 @@ from authlib.integrations.flask_client import OAuth
 from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
 
 from backend import invitations
+from backend.account_closure import close_account
 from backend.invitations import INVITATION_DIGEST, digest, gmail
 from backend.member_session import TOKEN, csrf_token, logged_in, require_csrf
 from backend.profiles import MEMBER_NAME_LIMIT
 from database import accounts as repository
+from database.account_closure import INERT_PREFIX
 from database.accounts import find_account as account
 from database.database import get_db as db, transaction
 from database.invitations import mark_used
@@ -19,6 +21,7 @@ from database.statuses import InvitationStatus
 
 blueprint = Blueprint("accounts", __name__, cli_group=None)
 DISCOVERY = "https://accounts.google.com/.well-known/openid-configuration"
+blueprint.cli.add_command(close_account)
 
 
 def configure(app):
@@ -79,7 +82,8 @@ def google_callback():
         return login_page("Nie udało się zalogować. Spróbuj ponownie.", 400)
     subject = claims.get("sub")
     email = gmail(claims.get("email"))
-    if not isinstance(subject, str) or not subject or not email or claims.get("email_verified") is not True:
+    if (not isinstance(subject, str) or not subject or subject.startswith(INERT_PREFIX)
+            or not email or claims.get("email_verified") is not True):
         return login_page("Wybierz zweryfikowane konto Gmail.", 403)
     connection = db()
     with transaction(connection, write=True):
