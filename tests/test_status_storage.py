@@ -26,8 +26,8 @@ class StatusStorageTests(unittest.TestCase):
         self.assertFalse(invitations.revoke_active(self.db, "revoked", self.other, False, 100))
         self.assertTrue(invitations.revoke_active(self.db, "revoked", self.author, False, 100))
         self.assertFalse(invitations.revoke_active(self.db, "revoked", self.author, False, 100))
-        invitations.mark_used(self.db, "used", self.other)
-        rows = invitations.list_visible(self.db, self.author, False, "all", 100)
+        invitations.mark_used(self.db, "used", self.other, 100)
+        rows = invitations.list_visible(self.db, self.author, False, "all", 100, 0)
         self.assertEqual({row["digest"]: row["status"] for row in rows}, {
             "expiry": InvitationStatus.EXPIRED, "revoked": InvitationStatus.REVOKED,
             "used": InvitationStatus.USED, "active": InvitationStatus.ACTIVE,

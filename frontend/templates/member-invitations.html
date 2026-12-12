@@ -43,12 +43,17 @@
       {% if show_invitation_issuers %}
       <p>{{ "Wystawca: " ~ invite.issuer_email if invite.issuer_email else "Zaproszenie techniczne" }}</p>
       {% endif %}
-      {% if invite.status == "active" %}
+      {% if invite.status == "active" or invite.can_reissue %}
       <form method="post" action="{{ url_for('panel.index', widok='czlonkowie', status=invitation_status if invitation_status != 'active' else none, _anchor='invitations-title') }}">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <input type="hidden" name="invitation_id" value="{{ invite.digest }}">
+        {% if invite.status == "active" %}
         <button type="submit" name="action" value="revoke-invitation"
                 aria-label="Cofnij zaproszenie dla {{ invite.email }}">Cofnij zaproszenie</button>
+        {% else %}
+        <button type="submit" name="action" value="reissue-invitation"
+                aria-label="Zaproś ponownie {{ invite.email }}">Zaproś ponownie</button>
+        {% endif %}
       </form>
       {% endif %}
     </li>

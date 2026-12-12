@@ -11,6 +11,8 @@ from database.database import transaction
 GMAIL = re.compile(r"[a-z0-9][a-z0-9.]{0,62}[a-z0-9]@gmail\.com|[a-z0-9]@gmail\.com")
 INVITES_PER_DAY = 10
 INVITE_HOURS = 48
+HISTORY_SECONDS = 7 * 86400
+INVITATION_DIGEST = re.compile(r"[0-9a-f]{64}")
 
 
 class InactiveMember(Exception):
@@ -19,6 +21,10 @@ class InactiveMember(Exception):
 
 class InvitationLimitReached(Exception):
     """The issuing member has reached the rolling 24-hour limit."""
+
+
+class InvitationNotReissuable(Exception):
+    """The source is no longer eligible for a replacement invitation."""
 
 
 def gmail(value):
@@ -39,7 +45,8 @@ def find_active(connection, hashed):
 
 
 def list_visible(connection, user, status):
-    return repository.list_visible(connection, user["id"], can_manage_all(user), status, int(time.time()))
+    now = int(time.time())
+    return repository.list_visible(connection, user["id"], can_manage_all(user), status, now, now - HISTORY_SECONDS)
 
 
 def _active_member(connection, user_id):
@@ -55,20 +62,44 @@ def _issue(connection, email, hours, now):
     return token
 
 
+def _issue_for_member(connection, user_id, email, now):
+    if repository.issued_since(connection, user_id, now - 86400) >= INVITES_PER_DAY:
+        raise InvitationLimitReached
+    token = _issue(connection, email, INVITE_HOURS, now)
+    repository.record_issuer(connection, digest(token), user_id, now)
+    return token
+
+
 def issue_for_member(connection, user_id, email):
     with transaction(connection, write=True):
         _active_member(connection, user_id)
         now = int(time.time())
-        if repository.issued_since(connection, user_id, now - 86400) >= INVITES_PER_DAY:
-            raise InvitationLimitReached
         repository.revoke_previous(connection, user_id, email, now)
-        token = _issue(connection, email, INVITE_HOURS, now)
-        repository.record_issuer(connection, digest(token), user_id, now)
-    return token
+        return _issue_for_member(connection, user_id, email, now)
+
+
+def reissue_for_member(connection, user_id, hashed):
+    with transaction(connection, write=True):
+        actor = _active_member(connection, user_id)
+        now = int(time.time())
+        previous = repository.find_reissuable(
+            connection, hashed, user_id, can_manage_all(actor), now, now - HISTORY_SECONDS,
+        )
+        if previous is None:
+            raise InvitationNotReissuable
+        email = previous["email"]
+        token = _issue_for_member(connection, user_id, email, now)
+        repository.mark_reissued(connection, hashed, now)
+    return token, email
+
+
+def purge_history(connection):
+    with transaction(connection, write=True):
+        return repository.purge_history(connection, int(time.time()) - HISTORY_SECONDS)
 
 
 def issue_from_cli(connection, email, hours):
-    with connection:
+    with transaction(connection, write=True):
         return _issue(connection, email, hours, int(time.time()))
 
 
