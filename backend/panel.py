@@ -3,7 +3,7 @@ from flask import Blueprint, abort, current_app, redirect, render_template, requ
 
 from backend import invitations
 from backend.accounts import invitation_link, manage_access, revoke_invitation
-from backend.invitations import gmail
+from backend.invitations import INVITATION_DIGEST, gmail
 from backend.member_session import ROLE_LABELS, csrf_token, logged_in, require_csrf
 from database import accounts as repository, profiles as profiles_repository
 from database.database import get_db as db, transaction
@@ -23,6 +23,8 @@ INVITATION_LABELS = {
 def index():
     if request.method == "GET" and "publiczny_wycinek" in request.args:
         return current_app.view_functions["annotations.public_image"](request.args["publiczny_wycinek"])
+    if request.method in {"GET", "HEAD"} and request.args.get("widok") == "publiczni-wspoladministratorzy":
+        return {"administrators": repository.list_privacy_administrators(db())}
     user = logged_in()
     if request.args.get("widok") == "adnotacje":
         return current_app.view_functions["annotations.panel"](user)
@@ -80,14 +82,24 @@ def index():
                 return redirect(url_for("accounts.login"), code=303)
             repository.acknowledge_welcome(connection, user["id"])
         return redirect(url_for("panel.index"), code=303)
-    if action != "invite" or not acknowledged:
+    if action not in {"invite", "reissue-invitation"} or not acknowledged:
         abort(400)
-    email = gmail(request.form.get("email"))
-    if not email:
-        return view("Podaj poprawny adres Gmail.", status=400)
+    email = ""
+    if action == "invite":
+        email = gmail(request.form.get("email"))
+        if not email:
+            return view("Podaj poprawny adres Gmail.", status=400)
 
     try:
-        token = invitations.issue_for_member(connection, user["id"], email)
+        if action == "reissue-invitation":
+            digest = request.form.get("invitation_id", "")
+            if not INVITATION_DIGEST.fullmatch(digest):
+                abort(400)
+            token, email = invitations.reissue_for_member(connection, user["id"], digest)
+        else:
+            token = invitations.issue_for_member(connection, user["id"], email)
+    except invitations.InvitationNotReissuable:
+        return view("Tego zaproszenia nie można ponowić.", status=404)
     except invitations.InactiveMember:
         session.clear()
         return redirect(url_for("accounts.login"), code=303)

@@ -10,6 +10,7 @@ from itsdangerous import BadData, URLSafeTimedSerializer
 from backend.github_annotations import REPO, GitHubPublisher, GitHubRejected, public_text, redact
 from backend.member_session import TOKEN, csrf_token, logged_in, require_csrf
 from database import annotations as repository
+from database.account_closure import is_reviewed_annotation
 from database.database import get_db as db, transaction
 from database.statuses import AnnotationPublicationState, PENDING_ANNOTATION_PUBLICATION_STATES
 
@@ -182,6 +183,8 @@ def annotation_export(connection, annotation_id):
             abort(404)
         if user["id"] != annotation["author_id"] and user["role"] != "guardian":
             abort(403)
+        if is_reviewed_annotation(connection, annotation_id):
+            return {"error": "Tego wątku nie można wyeksportować po anonimizacji."}, 409
         if not repository.has_replies(connection, annotation_id):
             return {"error": "Dodaj odpowiedź przed publikacją."}, 409
         if action == "preview":

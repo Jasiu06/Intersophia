@@ -1,6 +1,6 @@
 """Accounts and invitation routes, Google OAuth and member administration."""
-import re
 import time
+from urllib.parse import parse_qs, urlsplit
 
 import click
 from authlib.integrations.base_client import OAuthError
@@ -8,10 +8,12 @@ from authlib.integrations.flask_client import OAuth
 from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
 
 from backend import invitations
-from backend.invitations import digest, gmail
+from backend.account_closure import close_account
+from backend.invitations import INVITATION_DIGEST, digest, gmail
 from backend.member_session import TOKEN, csrf_token, logged_in, require_csrf
 from backend.profiles import MEMBER_NAME_LIMIT
 from database import accounts as repository
+from database.account_closure import INERT_PREFIX
 from database.accounts import find_account as account
 from database.database import get_db as db, transaction
 from database.invitations import mark_used
@@ -19,6 +21,7 @@ from database.statuses import InvitationStatus
 
 blueprint = Blueprint("accounts", __name__, cli_group=None)
 DISCOVERY = "https://accounts.google.com/.well-known/openid-configuration"
+blueprint.cli.add_command(close_account)
 
 
 def configure(app):
@@ -79,7 +82,8 @@ def google_callback():
         return login_page("Nie udało się zalogować. Spróbuj ponownie.", 400)
     subject = claims.get("sub")
     email = gmail(claims.get("email"))
-    if not isinstance(subject, str) or not subject or not email or claims.get("email_verified") is not True:
+    if (not isinstance(subject, str) or not subject or subject.startswith(INERT_PREFIX)
+            or not email or claims.get("email_verified") is not True):
         return login_page("Wybierz zweryfikowane konto Gmail.", 403)
     connection = db()
     with transaction(connection, write=True):
@@ -103,7 +107,7 @@ def google_callback():
                 return access_denied()
             user_id = user["id"]
         if invite:
-            mark_used(connection, hashed, user_id)
+            mark_used(connection, hashed, user_id, int(time.time()))
     session.clear()
     session["user_id"] = user_id
     session.permanent = True
@@ -111,7 +115,7 @@ def google_callback():
 
 def revoke_invitation(connection, user, status):
     invitation_id = request.form.get("invitation_id", "")
-    if not re.fullmatch(r"[0-9a-f]{64}", invitation_id):
+    if not INVITATION_DIGEST.fullmatch(invitation_id):
         abort(400)
     try:
         changed = invitations.revoke(connection, user["id"], invitation_id)
@@ -166,6 +170,18 @@ def bootstrap_guardian(email):
                 raise click.ClickException("A guardian already exists.")
             repository.assign_guardian(connection, target["id"])
     click.echo("Guardian account verified.")
+
+@blueprint.cli.command("purge-invitation-history")
+@click.option("--require-staging-postgres", is_flag=True)
+def purge_invitation_history(require_staging_postgres):
+    if require_staging_postgres:
+        dsn = urlsplit(current_app.config.get("POSTGRES_DSN") or "")
+        if (current_app.config["PUBLIC_ORIGIN"] != "https://dev.intersophia.pl"
+                or dsn.path != "/intersophia_dev"
+                or parse_qs(dsn.query).get("sslmode") != ["verify-full"]):
+            raise click.ClickException("Expected the staging PostgreSQL database with verified TLS.")
+    click.echo(f"Removed invitations: {invitations.purge_history(db())}")
+
 
 @blueprint.cli.command("invite")
 @click.argument("email")

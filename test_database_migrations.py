@@ -12,11 +12,11 @@ from database.migrate import MIGRATIONS, migrate
 class MigrationTests(unittest.TestCase):
     def test_initializes_a_new_database_and_skips_applied_versions(self):
         with closing(sqlite3.connect(":memory:")) as connection:
-            self.assertEqual(migrate(connection), 1)
+            self.assertEqual(migrate(connection), 3)
             connection.execute("INSERT INTO users VALUES (1, 'sub', 'fixture@gmail.com', 'Fixture')")
             connection.commit()
-            self.assertEqual(migrate(connection), 1)
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone(), (1,))
+            self.assertEqual(migrate(connection), 3)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone(), (3,))
             self.assertEqual(connection.execute("SELECT id FROM users").fetchall(), [(1,)])
 
     def test_preserves_schema_and_rows_in_unversioned_database(self):
@@ -25,10 +25,11 @@ class MigrationTests(unittest.TestCase):
             connection.execute("INSERT INTO users VALUES (1, 'sub', 'fixture@gmail.com', 'Fixture')")
             connection.execute("INSERT INTO invitations VALUES ('digest', 'guest@gmail.com', 2000000000, NULL)")
             connection.commit()
-            before = list(connection.iterdump())
             self.assertEqual(connection.execute("PRAGMA user_version").fetchone(), (0,))
-            self.assertEqual(migrate(connection), 1)
-            self.assertEqual(list(connection.iterdump()), before)
+            self.assertEqual(migrate(connection), 3)
+            self.assertEqual(connection.execute("SELECT * FROM invitations").fetchone(),
+                             ("digest", "guest@gmail.com", 2000000000, None, None, None))
+            self.assertEqual(connection.execute("SELECT id FROM users").fetchall(), [(1,)])
             self.assertEqual(connection.execute("PRAGMA integrity_check").fetchone(), ("ok",))
             self.assertEqual(connection.execute("PRAGMA foreign_key_check").fetchall(), [])
 
