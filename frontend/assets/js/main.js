@@ -181,6 +181,9 @@ import {
       updateSidebarActive(state.activeId);
       setHashQuestionId(state.activeId);
       syncMobileAccordion(state.activeId, { scroll: false, focus: false });
+      if (hashCandidate && hashCandidate !== 'kim-jestesmy') {
+        scrollToFaq(hashCandidate);
+      }
     } else if (dom.viewer) {
       dom.viewer.innerHTML = '<p class="question-empty">Brak pytań do wyświetlenia.</p>';
     }
@@ -793,6 +796,12 @@ import {
     return null;
   }
 
+  function scrollToFaq(questionId) {
+    const faq = document.getElementById('kim-jestesmy');
+    const question = isMobileLayout() && document.getElementById(questionId);
+    (question || faq)?.scrollIntoView();
+  }
+
   function handleHashChange() {
     const candidate = resolveQuestionId(extractHashId());
     if (!candidate) return;
@@ -813,6 +822,8 @@ import {
   function handleKeyboardNavigation(event) {
     const { key, target, ctrlKey, metaKey } = event;
     
+    if (!(target instanceof Element) || !target.closest('.side-link, .acc-btn')) return;
+
     // Show keyboard navigation hint on first use
     if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) {
       if (!document.body.classList.contains('keyboard-navigation')) {
