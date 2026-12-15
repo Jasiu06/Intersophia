@@ -1,0 +1,215 @@
+.public-home {
+  --public-width: 1200px;
+  --public-space: clamp(14px, 2.4vw, 28px);
+  --public-focus: #81c5e4;
+  height: auto;
+  overflow: visible;
+  color-scheme: dark;
+}
+
+.public-home.light-theme {
+  --page-bg: #f7f4ed;
+  --bg: var(--page-bg);
+  --header-bg: var(--page-bg);
+  --answer-text: var(--text);
+  --card-border: var(--border-medium);
+  --panel: #e7ddd0;
+  --accordion-bg: var(--page-bg);
+  --text: #231d18;
+  --muted: #51493f;
+  --brand-orange: #984214;
+  --brand-blue: #17668d;
+  --border-medium: #d7ccbd;
+  --border-subtle: #ded6cb;
+  --answer-bg: #fffaf3;
+  --answer-border: #ded6cb;
+  --card-gradient: linear-gradient(140deg, #fffdfa, #eee8dd);
+  --social-bg: #e7ddd0;
+  --shadow-primary: #62524226;
+  --public-focus: #17668d;
+  color-scheme: light;
+}
+
+.public-home .container {
+  display: block;
+  max-width: var(--public-width);
+  height: auto;
+  padding-inline: var(--public-space);
+}
+
+.public-home :focus-visible {
+  outline: 2px solid var(--public-focus);
+  outline-offset: 3px;
+}
+
+.public-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--public-space);
+  box-sizing: border-box;
+  width: min(100%, var(--public-width));
+  min-height: clamp(84px, 12vw, 132px);
+  margin-inline: auto;
+  padding: 14px var(--public-space);
+}
+
+.public-brand {
+  display: block;
+  width: clamp(125px, 30vw, 340px);
+  aspect-ratio: 1027 / 257;
+  background: var(--brand-orange);
+  mask: url("../logo-home.svg") center / contain no-repeat;
+}
+
+.public-brand:hover {
+  background: linear-gradient(15deg, #a0243c, var(--brand-orange) 75%);
+}
+
+.public-menu {
+  display: flex;
+  align-items: center;
+  gap: var(--public-space);
+  margin-inline-start: auto;
+}
+
+.public-menu a, .public-menu-toggle {
+  color: var(--brand-orange);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.public-menu-toggle, .public-theme {
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.public-menu-toggle {
+  padding: 8px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+
+.public-theme, .public-home .public-login {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--brand-orange);
+}
+
+.public-theme span {
+  width: 26px;
+  height: 26px;
+  background: currentColor;
+  mask: url("../theme-toggle.svg") center / contain no-repeat;
+}
+
+.public-theme:hover, .public-theme[aria-pressed="true"] {
+  background: var(--card-gradient);
+  border-radius: 50%;
+}
+
+.public-intro {
+  display: grid;
+  gap: calc(var(--public-space) * 1.65);
+  padding-block: 10px var(--public-space);
+}
+
+.public-intro section > :is(h1, h2), .public-faq > h2 {
+  margin-bottom: .6em;
+  font-size: clamp(1.05rem, 2vw, 1.45rem);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--brand-orange);
+}
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: var(--public-space);
+}
+
+.event-card {
+  position: relative;
+  isolation: isolate;
+  min-height: 120px;
+  padding: var(--public-space);
+  background: var(--event-color);
+  box-shadow: 5px 5px color-mix(in srgb, var(--event-color) 45%, transparent);
+}
+
+.event-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("../events-card.jpg") center 48% / cover no-repeat;
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
+  opacity: .30;
+}
+
+.event-sociology { --event-color: #ffeb65; }
+.event-economy { --event-color: #1a8040; }
+.event-philosophy { --event-color: #8824a0; }
+
+.event-card :is(h2, h3, p) {
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+}
+
+.event-sociology :is(h2, p) {
+  color: #191708;
+  text-shadow: none;
+}
+
+.event-card :is(h2, h3) { font-size: clamp(1.25rem, 2.65vw, 2.1rem); }
+.event-card p, .public-about p { margin-top: .55em; }
+
+.public-faq { margin-top: calc(var(--public-space) * 1.6); }
+
+.public-faq .layout {
+  grid-template-columns: minmax(270px, 2fr) minmax(0, 3fr);
+  margin-top: 0;
+}
+
+.public-footer {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-block: var(--public-space);
+  text-align: center;
+}
+
+.public-footer address { font-style: normal; }
+.public-footer p { font-size: var(--font-sm); }
+
+.public-uep img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  padding: 8px;
+}
+
+@media (max-width: 720px) {
+  .public-bar { gap: 8px; }
+
+  .public-menu-toggle:not([hidden]) {
+    display: block;
+    margin-inline-start: auto;
+  }
+
+  .public-menu {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
+  .public-menu[hidden] { display: none; }
+}

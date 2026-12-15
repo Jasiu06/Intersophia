@@ -4,34 +4,110 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Intersophia</title>
-  <meta name="description" content="Prosty landing page FAQ w stylu OneNote, responsywny i gotowy na GitHub Pages." />
+  <meta name="description" content="Intersophia, studenckie koło naukowe Uniwersytetu Ekonomicznego w Poznaniu." />
 
   <!-- styles + optional script -->
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <script type="module" src="assets/js/main.js"></script>
+  <link rel="stylesheet" href="assets/css/home.css?v=pr19">
+  <script type="module" src="assets/js/main.js?v=pr19"></script>
+  <script type="module" src="assets/js/home.js?v=pr19"></script>
   <script type="module" src="assets/js/annotations.js"></script>
 </head>
-<body>
-  <!-- ===== HEADER with full-width banner logo (SVG) ===== -->
-  <header>
-    <div class="bar">
-      <div class="logo-banner" data-annotation-target="brand">
-        <img src="assets/logo.svg" alt="Intersophia — logotyp" class="logo-img" loading="eager" decoding="async" />
-      </div>
+<body class="public-home">
+  <header class="public-header">
+    <div class="public-bar">
+      <a href="/" class="public-brand" data-annotation-target="brand" aria-label="Intersophia — strona główna"></a>
+      <button class="public-menu-toggle" hidden type="button" aria-controls="public-menu" aria-expanded="false">Menu</button>
+      <nav id="public-menu" class="public-menu" aria-label="Nawigacja główna">
+        <a href="#dzialalnosc">Działalność</a>
+        <a href="#kim-jestesmy">O nas</a>
+      </nav>
+      <button class="public-theme" type="button" aria-label="Jasny motyw" aria-pressed="false" title="Zmień motyw">
+        <span aria-hidden="true"></span>
+      </button>
+      <a class="icon-btn login-icon public-login" href="/logowanie" aria-label="Zaloguj się" title="Zaloguj się">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-4-4 4 4-4 4"/>
+        </svg>
+      </a>
     </div>
   </header>
 
-  <!-- ===== MAIN CONTENT ===== -->
   <main class="container">
-    <!-- Desktop/tablet layout: content + left sidebar -->
-    <div class="layout" id="desktopLayout" aria-label="Widok szeroki">
-      <section class="main" id="content">
-        <nav class="socials socials-desktop card-surface" aria-label="Szybkie linki" data-annotation-target="resources">
+    <div class="public-intro">
+      <section id="dzialalnosc" aria-labelledby="latest-event">
+        <h1 id="latest-event">Ostatnie wydarzenie</h1>
+        <article class="event-card event-sociology">
+          <h2>Najstarszy zawód świata: Czy artyści są nam winni sztukę?</h2>
+          <p><time datetime="2026-11-25T18:30">25 XI 2026, 18:30</time> · Sala 319, bud. C</p>
+          <p>Kim jesteś, jeśli płacą ci za to, aby zadowalać? Czy możemy wywierać presję na G.R.R. Martinie, żeby pisał nam kolejne książki? Czy możemy oczekiwać, żeby obraz był obiektywnie piękny i prosty do interpretacji? Co z kradzieżą? Czy istnieje etyczne piractwo? Na spotkaniu rozmawialiśmy szeroko o najstarszym zawodzie świata... artystach</p>
+        </article>
+      </section>
+      <section aria-labelledby="past-events">
+        <h2 id="past-events">Poprzednie wydarzenia</h2>
+        <div class="event-grid">
+          <article class="event-card event-economy">
+            <h3>Od przybytku głowa boli</h3>
+            <p>Ekonomia nadmiaru. Andrzej Leder.</p>
+            <p><time datetime="2026-11-04">4 XI 2026</time></p>
+          </article>
+          <article class="event-card event-philosophy">
+            <h3>Czy AI może się obrazić?</h3>
+            <p><time datetime="2026-10-28">28 X 2026</time></p>
+          </article>
+        </div>
+      </section>
+      <section class="public-about" aria-labelledby="about-title">
+        <h2 id="about-title">O nas</h2>
+        <p><strong>Intersophia</strong> to Studenckie Koło Naukowe (SKN) na Uniwersytecie Ekonomicznym w Poznaniu (UEP) poświęcone zagadnieniom z zakresu filozofii i teorii społecznej, pozwalające nam spojrzeć na ekonomię i zarządzanie z zupełnie innej — bardziej krytycznej — perspektywy. Jesteśmy przestrzenią stworzoną przez studentów dla studentów, by wspólnie rozwijać się poza salą wykładową.</p>
+        <p>Nasze koło stanowi tzw. "<a href="https://pl.wikipedia.org/wiki/Trzecie_miejsce">trzecie miejsce</a>", gdzie możesz wziąć oddech, wyłączyć na chwilę pragmatyczne myślenie o karierze i otworzyć się na tę szerszą refleksję o naszym miejscu w świecie, o tym jak sobie ten świat układamy oraz z jakim skutkiem. Jesteśmy przestrzenią otwartą na każdego, nie wymagając formalnego członkostwa by uczestniczyć w inicjatywach koła. Nasza działalność koncentruje się na otwartych spotkaniach dyskusyjnych o wcześniej ustalonej tematyce ale organizowaliśmy też seanse filmowe, wykłady gościnne, pisaliśmy teksty do czasopism naukowych, a także udało nam się zorganizować wyjazd do Centrum Pieniądza NBP w Warszawie.</p>
+        <p>Jeżeli zainteresowało Cię nasze koło, zapraszamy na najbliższe spotkanie. Z naszej strony poczęstujemy Cię herbatą, oczekując jednocześnie otwartości na dyskusję w duchu wzajemnego szacunku. Utworzymy Ci również konto na stronie, umożliwiające proponowanie kolejnych tematów oraz większą interakcję z publikowanymi tam treściami. Po więcej informacji na temat naszej społeczności zapraszamy do sekcji "<a href="#kim-jestesmy">O nas</a>" na stronie, a także do naszej grupy na <a href="https://m.me/ch/Abb04z6Dhz7iKNfP/">Messengerze</a> oraz na serwer <a href="https://discord.gg/ychQX2tNx">Discord</a>.</p>
+      </section>
+    </div>
+    <section id="kim-jestesmy" class="public-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Pytania o Intersophię</h2>
+      <!-- Desktop/tablet layout: content + left sidebar -->
+      <div class="layout" id="desktopLayout" aria-label="Widok szeroki">
+        <section class="main" id="content">
+          <nav class="socials socials-desktop card-surface" aria-label="Szybkie linki" data-annotation-target="resources">
+            <a class="icon-btn" data-annotation-target="page-facebook" href="https://www.facebook.com/intersophia" target="_blank" rel="noopener" aria-label="Facebook">
+              <img src="assets/Facebook.svg" alt="" aria-hidden="true" loading="lazy">
+            </a>
+            <a class="icon-btn" data-annotation-target="page-messenger" href="https://m.me/ch/Abb04z6Dhz7iKNfP/" target="_blank" rel="noopener" aria-label="Messenger">
+              <img src="assets/Messenger.svg" alt="" aria-hidden="true" loading="lazy">
+            </a>
+            <a class="icon-btn" data-annotation-target="page-instagram" href="https://www.instagram.com/skn.intersophia/" target="_blank" rel="noopener" aria-label="Instagram">
+              <img src="assets/instagram.svg" alt="" aria-hidden="true" loading="lazy">
+            </a>
+            <a class="icon-btn" data-annotation-target="page-onenote" href="https://1drv.ms/o/c/6656db8f5421060d/EnO98xyOcmhJuqjap9eDRn0BdEY9alkwBZRFfdJh7QPxWw?e=xREEa6" target="_blank" rel="noopener" aria-label="OneNote">
+              <img src="assets/OneNote.svg" alt="" aria-hidden="true" loading="lazy">
+            </a>
+            <a class="icon-btn" data-annotation-target="page-discord" href="https://discord.gg/ychQX2tNx" target="_blank" rel="noopener" aria-label="Discord">
+              <img src="assets/Discord.svg" alt="" aria-hidden="true" loading="lazy">
+            </a>
+            <a class="icon-btn login-icon" data-annotation-target="page-login" href="/logowanie" aria-label="Zaloguj się" title="Zaloguj się">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-4-4 4 4-4 4"/>
+              </svg>
+            </a>
+          </nav>
+          <div class="main-content">
+            <div class="question-display" id="contentInner" role="region" aria-live="polite"></div>
+          </div>
+        </section>
+    <aside class="sidebar card-surface" id="sidebar" aria-label="Nawigacja po pytaniach"></aside>
+      </div>
+
+      <!-- Mobile layout: accordion list -->
+      <section class="mobile" aria-label="Widok mobilny">
+        <nav class="socials socials-mobile card-surface" aria-label="Szybkie linki" data-annotation-target="resources">
           <a class="icon-btn" data-annotation-target="page-facebook" href="https://www.facebook.com/intersophia" target="_blank" rel="noopener" aria-label="Facebook">
             <img src="assets/Facebook.svg" alt="" aria-hidden="true" loading="lazy">
           </a>
-          <a class="icon-btn" data-annotation-target="page-messenger" href="https://m.me/ch/Abb04z6Dhz7iKNfP/" target="_blank" rel="noopener" aria-label="Messenger">
+          <a class="icon-btn" data-annotation-target="page-messenger" href="https://m.me/intersophia" target="_blank" rel="noopener" aria-label="Messenger">
             <img src="assets/Messenger.svg" alt="" aria-hidden="true" loading="lazy">
           </a>
           <a class="icon-btn" data-annotation-target="page-instagram" href="https://www.instagram.com/skn.intersophia/" target="_blank" rel="noopener" aria-label="Instagram">
@@ -50,43 +126,17 @@
             </svg>
           </a>
         </nav>
-        <div class="main-content">
-          <div class="question-display" id="contentInner" role="region" aria-live="polite"></div>
-        </div>
+
+        <div class="accordion" id="mobileAccordion"></div>
+        <div class="mobile-footer card-surface"></div>
       </section>
-  <aside class="sidebar card-surface" id="sidebar" aria-label="Nawigacja po pytaniach"></aside>
-    </div>
-
-    <!-- Mobile layout: accordion list -->
-    <section class="mobile" aria-label="Widok mobilny">
-      <nav class="socials socials-mobile card-surface" aria-label="Szybkie linki" data-annotation-target="resources">
-        <a class="icon-btn" data-annotation-target="page-facebook" href="https://www.facebook.com/intersophia" target="_blank" rel="noopener" aria-label="Facebook">
-          <img src="assets/Facebook.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" data-annotation-target="page-messenger" href="https://m.me/intersophia" target="_blank" rel="noopener" aria-label="Messenger">
-          <img src="assets/Messenger.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" data-annotation-target="page-instagram" href="https://www.instagram.com/skn.intersophia/" target="_blank" rel="noopener" aria-label="Instagram">
-          <img src="assets/instagram.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" data-annotation-target="page-onenote" href="https://1drv.ms/o/c/6656db8f5421060d/EnO98xyOcmhJuqjap9eDRn0BdEY9alkwBZRFfdJh7QPxWw?e=xREEa6" target="_blank" rel="noopener" aria-label="OneNote">
-          <img src="assets/OneNote.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn" data-annotation-target="page-discord" href="https://discord.gg/ychQX2tNx" target="_blank" rel="noopener" aria-label="Discord">
-          <img src="assets/Discord.svg" alt="" aria-hidden="true" loading="lazy">
-        </a>
-        <a class="icon-btn login-icon" data-annotation-target="page-login" href="/logowanie" aria-label="Zaloguj się" title="Zaloguj się">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-4-4 4 4-4 4"/>
-          </svg>
-        </a>
-      </nav>
-
-      <div class="accordion" id="mobileAccordion"></div>
-      <div class="mobile-footer card-surface"></div>
     </section>
-    <footer class="home-footer">
+    <footer class="home-footer public-footer">
+      <a href="https://ue.poznan.pl/" class="public-uep">
+        <img src="assets/logo-uep.svg" width="146" alt="Uniwersytet Ekonomiczny w Poznaniu" loading="lazy">
+      </a>
+      <address><a href="mailto:sknintersophia@gmail.com">sknintersophia@gmail.com</a><br>Al. Niepodległości 10, Poznań</address>
+      <p>Projekt strony: <a href="https://www.linkedin.com/in/krzysztof-durczak/">Krzysztof Durczak</a> i <a href="https://github.com/Jasiu06">Jan Socha</a></p>
       <nav aria-label="Dokumenty portalu">
         <a href="/assets/polityka-prywatnosci.html">Polityka prywatności</a>
         <a href="/assets/regulamin.html">Regulamin</a>
