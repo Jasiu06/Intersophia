@@ -798,8 +798,12 @@ import {
 
   function scrollToFaq(questionId) {
     const faq = document.getElementById('kim-jestesmy');
-    const question = isMobileLayout() && document.getElementById(questionId);
-    (question || faq)?.scrollIntoView();
+    const question = isMobileLayout() && document.getElementById(`q-${questionId}`);
+    if (question) {
+      scrollTo({ target: question, mode: 'accordion', respectSticky: true });
+    } else {
+      faq?.scrollIntoView();
+    }
   }
 
   function handleHashChange() {
