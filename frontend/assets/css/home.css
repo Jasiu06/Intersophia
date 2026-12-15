@@ -9,6 +9,11 @@
 
 .public-home.light-theme {
   --page-bg: #f7f4ed;
+  --bg: var(--page-bg);
+  --header-bg: var(--page-bg);
+  --answer-text: var(--text);
+  --card-border: var(--border-medium);
+  --panel: #e7ddd0;
   --accordion-bg: var(--page-bg);
   --text: #231d18;
   --muted: #51493f;

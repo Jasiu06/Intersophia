@@ -179,7 +179,6 @@ import {
     if (state.activeId && state.questions.has(state.activeId)) {
       renderDesktopQuestion(state.activeId);
       updateSidebarActive(state.activeId);
-      setHashQuestionId(state.activeId);
       syncMobileAccordion(state.activeId, { scroll: false, focus: false });
       if (hashCandidate && hashCandidate !== 'kim-jestesmy') {
         scrollToFaq(hashCandidate);
