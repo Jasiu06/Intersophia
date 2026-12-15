@@ -136,6 +136,28 @@ p {
 .font-semibold { font-weight: 600; }
 .font-bold { font-weight: 700; }
 
+.home-footer {
+  flex: 0 0 auto;
+  margin-top: 16px;
+  font-size: var(--font-xs);
+}
+
+.home-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+}
+
+.home-footer a {
+  color: var(--muted);
+}
+
+.home-footer a:hover,
+.home-footer a:focus-visible {
+  color: var(--text);
+}
+
 .container {
   max-width: 1200px;
   height: calc(100vh - var(--header-height));
