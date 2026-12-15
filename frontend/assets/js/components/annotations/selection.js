@@ -17,17 +17,25 @@ export function currentPanelView() {
   return panelViews.get(view) ?? 'members';
 }
 
+function currentFaqView() {
+  if (location.pathname === '/o-nas/' || location.pathname === '/o-nas/index.html') {
+    return location.hash.slice(1).replace(/^q-/, '') || 'kim-jestesmy';
+  }
+  return document.getElementById('mobileAccordion') ? location.hash.slice(1) || 'home' : 'home';
+}
+
 export function currentView() {
   return location.pathname === '/panel'
     ? `panel:${currentPanelView()}`
-    : `faq:${location.hash.slice(1) || 'home'}`;
+    : `faq:${currentFaqView()}`;
 }
 
 export function contextFor(element) {
   const question = element.dataset.annotationQuestion ?? element.closest('[data-question-id]')?.dataset.questionId;
   const panel = location.pathname === '/panel';
+  // Shared header and footer controls keep their existing site-wide anchors.
   const global = element.dataset.annotationTarget?.startsWith('page-');
-  const view = panel ? currentPanelView() : (global ? 'home' : question ?? location.hash.slice(1));
+  const view = panel ? currentPanelView() : (global ? 'home' : question ?? currentFaqView());
   const target = element.dataset.annotationTarget
     ?? `faq:${question}:${element.matches('.acc-btn, .side-link') ? 'question' : 'answer'}`;
   return { view: `${panel ? 'panel' : 'faq'}:${view || 'home'}`, target };
