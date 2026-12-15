@@ -38,7 +38,7 @@ Przekaż JSON przez standardowe wejście z prywatnego źródła. Nie zapisuj pli
 
 ## Odtworzenie po zamknięciu konta
 
-Odtwórz kopię PostgreSQL w osobnej bazie, bez ruchu użytkowników. Przed przełączeniem portalu Opiekun sprawdza zamknięcia kont, inne zmiany dostępu i usunięcia od daty kopii na podstawie prywatnego rejestru poza odtwarzaną bazą. Dla każdej sprawy zweryfikuj tożsamość odzyskanego rekordu przed użyciem polecenia zamknięcia i ponów uzgodnioną anonimizację. Jeśli rejestr jest niekompletny, pozostaw odtworzoną instancję odłączoną do czasu uzgodnienia dostępu.
+Odtwórz kopię PostgreSQL w osobnej bazie, bez ruchu użytkowników. Przed przełączeniem portalu Opiekun sprawdza zamknięcia kont, inne zmiany dostępu i usunięcia od daty kopii na podstawie prywatnego rejestru poza odtwarzaną bazą. Dla każdej sprawy zweryfikuj tożsamość odtworzonego rekordu i powtórz właściwą operację. Dla zamkniętych kont ponów zamknięcie i uzgodnioną anonimizację. Dla pozostałych kont odtwórz cofnięcia dostępu i zmiany ról. Powtórz także usunięcia i korekty danych, które nie wiązały się z zamknięciem konta. Przed wpuszczeniem ruchu sprawdź stan dostępu i skorygowanych danych. Jeśli rejestr jest niekompletny, pozostaw odtworzoną instancję odłączoną do czasu uzgodnienia dostępu.
 
 Wygaś wszystkie odtworzone, jeszcze ważne i niewykorzystane zaproszenia. W odizolowanej bazie ustaw `expires_at` na bieżący czas dla rekordów, które spełniają `used_by IS NULL AND expires_at > bieżący czas`, a następnie uruchom zwykłe czyszczenie historii w tym środowisku. Przed udostępnieniem odtworzonej instancji użyj nowego klucza sesji. Nowe zaproszenia wystawiaj dopiero po uzgodnieniu dostępu.
 
