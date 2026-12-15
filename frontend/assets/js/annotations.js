@@ -1,9 +1,9 @@
 import { annotationExport } from './annotation-export.js';
 import {
-  anchorKey, anchorKeys, contextFor, corners, currentPanelView, currentView, intersect, isSpace,
+  anchorKey, anchorKeys, contextFor, corners, currentPanelView, currentView, intersect, isLegacyFaqArea, isSpace,
   overlapsPrivateArea, projectRegion, projectSpace, rectangleReference, regionAnchors, regionLayout,
   targetSelector, visibleRect, visibleTargets,
-} from './components/annotations/selection.js';
+} from './components/annotations/selection.js?v=faq-legacy-anchors';
 import { createAnnotationView } from './components/annotations/view.js';
 
 const sessionUrl = '/panel?widok=sesja-adnotacji';
@@ -145,10 +145,14 @@ async function start() {
     const modal = dialog.open ? dialog : library;
     const space = !dialog.open && selectedEntry && isSpace(selectedEntry.target);
     const savedRegion = !dialog.open && selectedEntry?.target.startsWith('region|');
+    const legacyFaqArea = !dialog.open && selectedEntry && isLegacyFaqArea(selectedEntry);
     const area = dialog.open ? Boolean(capturedRegion) : space || savedRegion;
     let rect;
     if (dialog.open && capturedRegion) {
       rect = intersect(viewportRegion(), { left: 0, top: 0, right: innerWidth, bottom: innerHeight });
+    } else if (legacyFaqArea) {
+      const element = findAnchors(selectedEntry)[0];
+      if (element) rect = visibleRect(element);
     } else if (space) {
       rect = selectedEntry.view === currentView() && projectSpace(selectedEntry.target);
     } else if (savedRegion) {
@@ -163,11 +167,13 @@ async function start() {
     outline.classList.toggle('annotations-outline-context', visible && !area && !direct);
     outline.classList.toggle('annotations-outline-region', visible && Boolean(area));
     missingAnchor.hidden = !selectedEntry || visible;
-    missingAnchor.textContent = space
-      ? 'Tego pustego miejsca nie da się teraz wskazać. Poniżej jest oryginalny wycinek.'
-      : savedRegion
-        ? 'Poniżej jest oryginalny wycinek zaznaczenia.'
-        : 'Element nie jest widoczny w tym widoku. Poniżej jest zapisany wycinek.';
+    missingAnchor.textContent = legacyFaqArea
+      ? 'Zaznaczenie pochodzi ze starszego układu FAQ. Poniżej jest zapisany wycinek.'
+      : space
+        ? 'Tego pustego miejsca nie da się teraz wskazać. Poniżej jest oryginalny wycinek.'
+        : savedRegion
+          ? 'Poniżej jest oryginalny wycinek zaznaczenia.'
+          : 'Element nie jest widoczny w tym widoku. Poniżej jest zapisany wycinek.';
     drawOutline(visible ? rect : null);
     if (direct) {
       detail.querySelector('[data-saved-preview]').hidden = visible;
@@ -365,10 +371,16 @@ async function start() {
       const positions = new Map(targets.map(([node, rect]) => [anchorKey(contextFor(node)), rect]));
       const occupied = [];
       for (const button of markers.children) {
-        const entry = { view: button.dataset.view, target: button.dataset.target };
-        const rect = isSpace(entry.target)
-          ? entry.view === currentView() && projectSpace(entry.target, targets)
-          : projectRegion(entry) || anchorKeys(entry).map(key => positions.get(key)).find(Boolean);
+        const entry = { view: button.dataset.view, target: button.dataset.target, created_at: button.dataset.createdAt };
+        const anchoredRect = () => anchorKeys(entry).map(key => positions.get(key)).find(Boolean);
+        let rect;
+        if (isLegacyFaqArea(entry)) {
+          rect = anchoredRect();
+        } else if (isSpace(entry.target)) {
+          rect = entry.view === currentView() && projectSpace(entry.target, targets);
+        } else {
+          rect = projectRegion(entry) || anchoredRect();
+        }
         button.hidden = !rect;
         if (!rect) continue;
         const position = markerPosition(rect, button.offsetWidth, button.offsetHeight, occupied);
@@ -397,6 +409,7 @@ async function start() {
       pin.type = 'button';
       pin.hidden = true;
       pin.dataset.target = entry.target;
+      pin.dataset.createdAt = entry.created_at;
       pin.dataset.view = entry.view;
       pin.textContent = String(index + 1);
       const description = `${entry.author} · ${entry.comment.slice(0, 95)}`;
