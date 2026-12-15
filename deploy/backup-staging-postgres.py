@@ -7,12 +7,19 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 BACKUP_DIR = Path("/var/backups/intersophia-accounts/postgresql")
 PG_BIN = Path("/usr/lib/postgresql/18/bin")
 SNAPSHOT = re.compile(r"intersophia-dev-\d{4}-\d{2}-\d{2}T\d{6}Z\.dump")
 RETENTION_SECONDS = 14 * 24 * 60 * 60
+PG_OPTIONS = {
+    "application_name": "PGAPPNAME",
+    "connect_timeout": "PGCONNECT_TIMEOUT",
+    "sslcertmode": "PGSSLCERTMODE",
+    "sslmode": "PGSSLMODE",
+    "sslrootcert": "PGSSLROOTCERT",
+}
 
 
 def prune_backups(directory, cutoff):
@@ -30,14 +37,25 @@ def main():
     try:
         connection = urlsplit(dsn)
         options = parse_qs(connection.query, keep_blank_values=True)
+        port = connection.port or 5432
     except ValueError:
         raise SystemExit("Invalid staging PostgreSQL configuration.") from None
     if (connection.scheme not in {"postgres", "postgresql"} or not connection.hostname
             or connection.path != "/intersophia_dev" or options.get("sslmode") != ["verify-full"]
-            or {"dbname", "host", "hostaddr", "service"}.intersection(options)):
+            or not connection.username or not connection.password
+            or options.keys() - PG_OPTIONS.keys()
+            or any(len(values) != 1 for values in options.values())):
         raise SystemExit("Expected intersophia_dev over verified PostgreSQL TLS.")
 
-    env = {"PGDATABASE": dsn}
+    env = {
+        "PGHOST": connection.hostname,
+        "PGPORT": str(port),
+        "PGDATABASE": "intersophia_dev",
+        "PGUSER": unquote(connection.username),
+        "PGPASSWORD": unquote(connection.password),
+        "PGCONNECT_TIMEOUT": "15",
+    }
+    env.update({PG_OPTIONS[key]: values[0] for key, values in options.items()})
     name = datetime.now(timezone.utc).strftime("intersophia-dev-%Y-%m-%dT%H%M%SZ.dump")
     destination = BACKUP_DIR / name
     with tempfile.NamedTemporaryFile(dir=BACKUP_DIR, prefix=".incomplete-") as snapshot:
