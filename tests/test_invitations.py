@@ -38,6 +38,11 @@ class InvitationTests(MembershipTestCase):
         self.assertEqual(issued.status_code, 200)
         link = html.unescape(re.search(r'id="invite-link" value="([^"]+)"',
                                        issued.get_data(as_text=True))[1])
+        message = html.unescape(re.search(r'<textarea id="invite-message"[^>]*>(.*?)</textarea>',
+                                          issued.get_data(as_text=True), re.S)[1])
+        self.assertIn(link, message)
+        self.assertIn(self.base + "/assets/polityka-prywatnosci.html", message)
+        self.assertNotIn("new.user@gmail.com", message.lower())
         token = link.rsplit("/", 1)[1]
         self.assertNotIn(token, self.response("/panel").get_data(as_text=True))
         with closing(sqlite3.connect(self.path)) as connection:
@@ -168,13 +173,21 @@ class InvitationTests(MembershipTestCase):
         self.assertEqual(self.reissue_invite(old, csrf="wrong").status_code, 400)
         response = self.reissue_invite(old)
         self.assertEqual(response.status_code, 200)
-        new = html.unescape(re.search(r'id="invite-link" value="([^"]+)"',
-                                      response.get_data(as_text=True))[1]).removeprefix(self.base)
+        page = response.get_data(as_text=True)
+        link = html.unescape(re.search(r'id="invite-link" value="([^"]+)"', page)[1])
+        message = html.unescape(re.search(r'<textarea id="invite-message"[^>]*>(.*?)</textarea>',
+                                          page, re.S)[1])
+        self.assertIn(link, message)
+        self.assertIn(self.base + "/assets/polityka-prywatnosci.html", message)
+        new = link.removeprefix(self.base)
         self.assertNotEqual(old, new)
         self.assertEqual(self.reissue_invite(old).status_code, 404)
         self.client = self.app.test_client()
         self.assertEqual(self.response(old).status_code, 410)
         self.assertEqual(self.response(new).status_code, 303)
+        login = self.response("/logowanie").get_data(as_text=True)
+        self.assertIn('href="/assets/polityka-prywatnosci.html"', login)
+        self.assertIn('href="/assets/regulamin.html"', login)
         registered = self.callback(email="replacement@gmail.com", sub="replacement")
         self.assertEqual(registered.location, "/panel")
         self.client = self.app.test_client()

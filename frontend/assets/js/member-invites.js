@@ -1,13 +1,14 @@
-const copyInvite = document.getElementById("copy-invite");
-copyInvite.addEventListener("click", async () => {
-  const link = document.getElementById("invite-link");
-  const status = document.getElementById("copy-result");
-  try {
-    await navigator.clipboard.writeText(link.value);
-    status.textContent = "Link skopiowany.";
-  } catch {
-    link.focus();
-    link.select();
-    status.textContent = "Skopiuj zaznaczony link.";
-  }
-});
+for (const button of document.querySelectorAll("#copy-invite, [data-copy-invite]")) {
+  button.addEventListener("click", async () => {
+    const field = document.getElementById(button.dataset.copyInvite ?? "invite-link");
+    const status = document.getElementById("copy-result");
+    try {
+      await navigator.clipboard.writeText(field.value);
+      status.textContent = "Skopiowano.";
+    } catch {
+      field.focus();
+      field.select();
+      status.textContent = "Skopiuj zaznaczony tekst.";
+    }
+  });
+}

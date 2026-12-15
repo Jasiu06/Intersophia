@@ -54,6 +54,8 @@ def index():
             visible_invites = invitations.list_visible(connection, user, invitation_status)
         return render_template("member.html", welcome=not acknowledged, csrf=csrf_token(),
                                error=error, invite_link=link, invite_email=email,
+                               privacy_url=(current_app.config["PUBLIC_ORIGIN"].rstrip("/")
+                                            + "/assets/polityka-prywatnosci.html"),
                                user=user, role_labels=ROLE_LABELS, member_profile_view="czlonkowie",
                                members=members, removed_view=removed_view,
                                invitations=visible_invites, invitation_labels=INVITATION_LABELS,

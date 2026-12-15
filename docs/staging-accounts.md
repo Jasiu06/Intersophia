@@ -22,6 +22,12 @@ Create a Python virtual environment, install `requirements.txt`, then run `pytho
 - Use `flask --app membership:create_app init-db` to apply pending migrations. The systemd unit also runs it before starting Flask. Version 1 adopts the previous schema by running its idempotent DDL in a transaction. SQLite records the version in `PRAGMA user_version`.
 - Name future migrations `0002_description.sql`, `0003_description.sql`, and so on. Terminate each statement with a semicolon and leave transaction control to the migration runner. Test migrations on an isolated backup and back up the live SQLite file before changing the schema. Keep changes compatible with both running releases while both domains serve accounts.
 
+## Kopia PostgreSQL na dev
+
+Timer `intersophia-postgresql-backup-dev.timer` uruchamia kopię codziennie o 03:30 czasu warszawskiego. Po przerwie usługa wykonuje pominiętą kopię. Skrypt wymaga bazy `intersophia_dev` i TLS z weryfikacją nazwy hosta. Zapisuje archiwum pg_dump w prywatnym katalogu `/var/backups/intersophia-accounts/postgresql` na Mikrusie. Po sprawdzeniu katalogu archiwum udostępnia gotowy plik i usuwa kopie z tego harmonogramu mające co najmniej 14 dni. Ręczne kopie migracyjne znajdują się poza tym katalogiem.
+
+Na Mikrusie instalujemy skrypt jako `/usr/local/lib/intersophia/backup-staging-postgres.py`, pliki usługi i timera w `/etc/systemd/system`, a katalog kopii tworzymy z uprawnieniami `0700` dla roota. Po przeładowaniu systemd uruchamiamy najpierw usługę i sprawdzamy jej wynik, następnie włączamy timer przez `systemctl enable --now intersophia-postgresql-backup-dev.timer`. Przed przywróceniem dostępu do odtworzonego Portalu stosujemy procedurę z [instrukcji zamykania kont](account-closure.md).
+
 ## Publishing annotations to GitHub
 
 Preview works without a GitHub App. Enable sending only after installing a dedicated
