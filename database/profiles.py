@@ -1,7 +1,10 @@
-"""SQLite queries for profiles."""
+"""Database queries for profiles."""
+import sqlite3
 
 
 def list_members(connection, removed):
+    name_order = ("u.name COLLATE NOCASE" if isinstance(connection, sqlite3.Connection)
+                  else 'LOWER(u.name COLLATE "C")')
     return connection.execute(
         "SELECT u.id, u.name, COALESCE(a.role, 'member') AS role, "
         "p.study, p.photo IS NOT NULL AS has_photo, "
@@ -10,7 +13,7 @@ def list_members(connection, removed):
         "LEFT JOIN member_profiles p ON p.user_id=u.id "
         "WHERE (a.revoked_at IS NOT NULL)=? "
         "AND NOT EXISTS (SELECT 1 FROM closed_accounts c WHERE c.user_id=u.id) "
-        "ORDER BY NULLIF(TRIM(u.name),'') IS NULL, u.name COLLATE NOCASE, u.id",
+        f"ORDER BY NULLIF(TRIM(u.name),'') IS NULL, {name_order}, u.id",
         (removed,),
     ).fetchall()
 
