@@ -17,8 +17,12 @@ export function currentPanelView() {
   return panelViews.get(view) ?? 'members';
 }
 
+function isAboutPage() {
+  return location.pathname === '/o-nas/' || location.pathname === '/o-nas/index.html';
+}
+
 function currentFaqView() {
-  if (location.pathname === '/o-nas/' || location.pathname === '/o-nas/index.html') {
+  if (isAboutPage()) {
     return location.hash.slice(1).replace(/^q-/, '') || 'kim-jestesmy';
   }
   return document.getElementById('mobileAccordion') ? location.hash.slice(1) || 'home' : 'home';
@@ -51,11 +55,21 @@ export function anchorKey({ view, target }) {
   return `${view}/${target}`;
 }
 
+// The /o-nas/ layout went live on smoke at this Unix timestamp.
+const faqRelocationTime = 1797361796;
+
+export function isLegacyFaqArea(entry) {
+  return isAboutPage() && entry.view.startsWith('faq:') && entry.view !== 'faq:home'
+    && Number(entry.created_at) > 0 && Number(entry.created_at) <= faqRelocationTime
+    && (entry.target.startsWith('region|') || isSpace(entry.target));
+}
+
 export function anchorKeys(entry) {
   if (entry.target.startsWith('region|') && entry.view.startsWith('faq:')
       && (entry.view === 'faq:home') !== (currentView() === 'faq:home')) return [];
   const parts = entry.target.startsWith('region|') ? entry.target.slice(7).split('|') : [anchorKey(entry)];
   const keys = parts[0].startsWith('@') ? parts.slice(1) : parts;
+  if (isLegacyFaqArea(entry) && (isSpace(entry.target) || keys.length !== 1)) return [];
   return keys.map(key => key.replace(/^panel:(invites|access)\//, 'panel:members/'));
 }
 
