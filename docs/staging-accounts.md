@@ -61,3 +61,9 @@ flask --app membership:create_app invite TEST_ACCOUNT@gmail.com --hours 48
 ```
 
 Share the output directly with the tester. Keep real invite links and account addresses out of PRs and logs. Run the browser smoke with the invited Google account and confirm that a different Gmail cannot claim it, “Rozumiem” opens the member panel, and the welcome screen is skipped after logout and login.
+
+## Kopia PostgreSQL na dev
+
+Timer `intersophia-postgresql-backup-dev.timer` uruchamia kopię codziennie o 03:30 czasu warszawskiego. Po przerwie usługa wykonuje pominiętą kopię. Skrypt wymaga bazy `intersophia_dev` i TLS z weryfikacją nazwy hosta. Zapisuje archiwum pg_dump w prywatnym katalogu `/var/backups/intersophia-accounts/postgresql` na Mikrusie. Po sprawdzeniu katalogu archiwum udostępnia gotowy plik i usuwa kopie z tego harmonogramu mające co najmniej 14 dni. Ręczne kopie migracyjne znajdują się poza tym katalogiem.
+
+Na Mikrusie instalujemy skrypt jako `/usr/local/lib/intersophia/backup-staging-postgres.py`, pliki usługi i timera w `/etc/systemd/system`, a katalog kopii tworzymy z uprawnieniami `0700` dla roota. Po przeładowaniu systemd uruchamiamy najpierw usługę i sprawdzamy jej wynik, następnie włączamy timer przez `systemctl enable --now intersophia-postgresql-backup-dev.timer`. Przed przywróceniem dostępu do odtworzonego Portalu stosujemy procedurę z [instrukcji zamykania kont](account-closure.md).

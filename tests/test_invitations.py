@@ -38,6 +38,11 @@ class InvitationTests(MembershipTestCase):
         self.assertEqual(issued.status_code, 200)
         link = html.unescape(re.search(r'id="invite-link" value="([^"]+)"',
                                        issued.get_data(as_text=True))[1])
+        message = html.unescape(re.search(r'<textarea id="invite-message"[^>]*>(.*?)</textarea>',
+                                          issued.get_data(as_text=True), re.S)[1])
+        self.assertIn(link, message)
+        self.assertIn(self.base + "/assets/polityka-prywatnosci.html", message)
+        self.assertNotIn("new.user@gmail.com", message.lower())
         token = link.rsplit("/", 1)[1]
         self.assertNotIn(token, self.response("/panel").get_data(as_text=True))
         with closing(sqlite3.connect(self.path)) as connection:
