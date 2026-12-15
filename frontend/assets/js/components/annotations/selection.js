@@ -52,6 +52,8 @@ export function anchorKey({ view, target }) {
 }
 
 export function anchorKeys(entry) {
+  if (entry.target.startsWith('region|') && entry.view.startsWith('faq:')
+      && (entry.view === 'faq:home') !== (currentView() === 'faq:home')) return [];
   const parts = entry.target.startsWith('region|') ? entry.target.slice(7).split('|') : [anchorKey(entry)];
   const keys = parts[0].startsWith('@') ? parts.slice(1) : parts;
   return keys.map(key => key.replace(/^panel:(invites|access)\//, 'panel:members/'));
