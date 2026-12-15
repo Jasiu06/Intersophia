@@ -3,7 +3,7 @@ import {
   anchorKey, anchorKeys, contextFor, corners, currentPanelView, currentView, intersect, isLegacyFaqArea, isSpace,
   overlapsPrivateArea, projectRegion, projectSpace, rectangleReference, regionAnchors, regionLayout,
   targetSelector, visibleRect, visibleTargets,
-} from './components/annotations/selection.js';
+} from './components/annotations/selection.js?v=faq-legacy-anchors';
 import { createAnnotationView } from './components/annotations/view.js';
 
 const sessionUrl = '/panel?widok=sesja-adnotacji';
