@@ -1,0 +1,97 @@
+.faq-page {
+  padding-block: var(--content-gap);
+}
+
+.faq-page h1 {
+  margin-bottom: var(--content-gap);
+  font-family: var(--font-header);
+}
+
+.about-content {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr);
+  gap: var(--content-gap);
+  align-items: start;
+}
+
+.question-sidebar,
+.question-display,
+.acc-static,
+.acc-item {
+  border: 1px solid color-mix(in srgb, var(--text) 19%, transparent);
+  background: color-mix(in srgb, var(--bg) 95%, var(--text));
+  border-radius: 12px;
+}
+
+.question-sidebar { padding: clamp(10px, 1.65vw, 22px); }
+.question-display, .acc-static { padding: clamp(16px, 3vw, 34px); }
+
+.question-display {
+  position: sticky;
+  top: var(--content-gap);
+}
+
+.side-section + .side-section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.side-title {
+  color: var(--accent-color);
+  font: 700 var(--font-md) var(--font-header);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.side-list { list-style: none; padding: 0; }
+
+.side-link, .acc-btn {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: 600 var(--font-md) var(--font-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.side-link:hover, .side-link.is-active, .acc-btn:hover {
+  background: color-mix(in srgb, var(--accent-color) 20%, var(--bg));
+}
+
+.side-link.is-active { box-shadow: inset 3px 0 var(--accent-color); }
+.answer p + p, .answer ul, .acc-body p + p, .acc-body ul { margin-top: .75em; }
+.answer p, .answer li, .acc-body p, .acc-body li { font-size: var(--font-md); }
+.answer img, .acc-body img { max-width: 100%; height: auto; }
+.accordion { display: none; }
+.content-fade-out { opacity: 0; }
+
+.footer-socials a.glow-twice { background-color: var(--social-color); }
+
+@media (max-width: 960px) {
+  .about-content { display: none; }
+  .accordion { display: grid; gap: 8px; }
+  .accordion .side-title { margin: 20px 0 2px; }
+  .acc-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+  }
+  .acc-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 400ms ease, opacity 240ms ease;
+  }
+  .acc-item .acc-body { padding: 0 12px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-panel { transition: none; }
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Intersophia — O nas</title>
+  <meta name="description" content="Strona internetowa SKN Intersophia" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Intersophia — O nas" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/assets/favicon.png" />
+  <meta name="theme-color" content="#EF7321">
+
+  <meta property="og:description" content="Strona internetowa SKN Intersophia" />
+  <meta property="og:site_name" content="Intersophia" />
+  <meta property="og:locale" content="pl_PL" />
+
+  <!-- styles + optional script -->
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/css/home.css?v=pr19-layout">
+  <link rel="stylesheet" href="/assets/css/public-fonts.css">
+  <script type="module" src="/assets/js/home.js?v=pr19-layout"></script>
+  <script type="module" src="/assets/js/annotations.js"></script>
+  <link rel="stylesheet" href="/assets/css/faq.css?v=pr19-layout">
+  <script type="module" src="/assets/js/main.js?v=pr19-layout"></script>
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="bar">
+        <div class="logo-banner">
+            <a href="/"
+               class="logo-link" data-annotation-target="brand"
+               aria-label="Strona główna"
+               style="--logo-url: url('/assets/logo-home.svg');">
+            </a>
+        </div>
+
+        <nav class="menu" id="main-menu" aria-label="Nawigacja główna">
+            <div class="menu-item"><a href="/#dzialalnosc">Działalność</a></div>
+            <div class="menu-item"><span aria-disabled="true">Artykuły</span></div>
+            <div class="menu-item"><a href="/o-nas/">O nas</a></div>
+        </nav>
+
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Jasny motyw" aria-pressed="false" title="Zmień motyw"></button>
+        <a class="member-avatar" data-annotation-target="page-login" href="/logowanie" aria-label="Zaloguj się" title="Zaloguj się">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-4-4 4 4-4 4"/>
+          </svg>
+        </a>
+
+        <button type="button"
+                id="menu-toggle"
+                class="menu-toggle"
+                aria-expanded="false"
+                aria-controls="main-menu"
+                aria-label="Otwórz menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+</header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main>
+    <section class="container faq-page" aria-labelledby="faq-title" id="kim-jestesmy">
+      <h1 id="faq-title">O nas</h1>
+      <div class="about-content">
+        <aside class="question-sidebar" id="sidebar" aria-label="Pytania o Intersophię"></aside>
+        <div class="question-display" id="contentInner" role="region" aria-live="polite"></div>
+      </div>
+      <div class="accordion" id="mobileAccordion"></div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="footer-content" data-annotation-target="page-footer">
+    <a class="footer-uep mask-icon"
+    href="https://ue.poznan.pl"
+    target="_blank" rel="noopener"
+    aria-label="Uniwersytet Ekonomiczny w Poznaniu"
+    style="--mask-url: url('/assets/logo-uep.svg');"></a>
+
+        <address class="footer-contact">
+            <p class="footer-heading">Kontakt</p>
+            <ul>
+                <li><span>E-mail:</span> <a href="mailto:sknintersophia@gmail.com">sknintersophia@gmail.com</a></li>
+                <li><span>Adres:</span> <a href="https://maps.google.com/?q=Al.+Niepodległości+10+Poznań">Al. Niepodległości 10, Poznań</a></li>
+            </ul>
+        </address>
+
+        <p class="footer-authors">© 2026 | DESIGNED BY <a href="https://www.linkedin.com/in/krzysztof-durczak/" target="_blank" rel="noopener">KRZYSZTOF DURCZAK</a> | <a href="https://github.com/Jasiu06" target="_blank" rel="noopener">JAN SOCHA</a></p>
+
+        <div class="footer-socials" data-annotation-target="resources">
+            <a class="mask-icon" href="https://www.facebook.com/intersophia" target="_blank" rel="noopener" aria-label="Facebook"
+                data-annotation-target="page-facebook" style="--mask-url: url('/assets/images/icons-socials/Facebook.svg'); --social-color: #1877F2;"></a>
+            <a class="mask-icon" href="https://m.me/ch/Abb04z6Dhz7iKNfP/" target="_blank" rel="noopener" aria-label="Messenger"
+                data-annotation-target="page-messenger" style="--mask-url: url('/assets/images/icons-socials/Messenger.svg'); --social-color: #0099FF;"></a>
+            <a class="mask-icon" href="https://www.instagram.com/skn.intersophia/" target="_blank" rel="noopener" aria-label="Instagram"
+                data-annotation-target="page-instagram" style="--mask-url: url('/assets/images/icons-socials/instagram.svg'); --social-color: #E4405F;"></a>
+            <a class="mask-icon" href="https://1drv.ms/o/c/6656db8f5421060d/EnO98xyOcmhJuqjap9eDRn0BdEY9alkwBZRFfdJh7QPxWw?e=xREEa6" target="_blank" rel="noopener" aria-label="OneNote"
+                data-annotation-target="page-onenote" style="--mask-url: url('/assets/images/icons-socials/OneNote.svg'); --social-color: #7719AA;"></a>
+            <a class="mask-icon" href="https://discord.gg/ychQX2tNx" target="_blank" rel="noopener" aria-label="Discord"
+                data-annotation-target="page-discord" style="--mask-url: url('/assets/images/icons-socials/Discord.svg'); --social-color: #5865F2;"></a>
+        </div>
+        <nav class="footer-documents" aria-label="Dokumenty portalu">
+            <a href="/assets/polityka-prywatnosci.html">Polityka prywatności</a>
+            <a href="/assets/regulamin.html">Regulamin</a>
+        </nav>
+    </div>
+</footer>
+</body>
+</html>
