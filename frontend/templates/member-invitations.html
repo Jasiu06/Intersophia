@@ -16,7 +16,15 @@
     <div class="member-invite-result" data-annotation-private>
       <label for="invite-link">Jednorazowy link</label>
       <input type="url" id="invite-link" value="{{ invite_link }}" readonly>
-      <p class="membership-copy">Wyślij go ręcznie na podany adres. Link jest ważny przez 48 godzin.</p>
+      <label for="invite-message">Wiadomość do wysłania</label>
+      <textarea id="invite-message" rows="7" readonly>Cześć! Zapraszam Cię do Portalu Intersophia.pl.
+
+Dołącz przez jednorazowy link ważny przez 48 godzin:
+{{ invite_link }}
+
+Przed zalogowaniem przeczytaj politykę prywatności:
+{{ privacy_url }}</textarea>
+      <button class="membership-action membership-google" type="button" data-copy-invite="invite-message">Skopiuj wiadomość</button>
       <button class="membership-action membership-google" id="copy-invite" type="button">Skopiuj link</button>
       <p id="copy-result" role="status"></p>
     </div>

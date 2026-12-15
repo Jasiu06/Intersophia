@@ -262,7 +262,11 @@
 }
 .annotations-export fieldset { margin: 8px 0; border: 1px solid var(--annotation-border); }
 .annotations-export label { overflow-wrap: anywhere; }
-.annotations-export input[type="checkbox"] { margin-inline-end: 8px; }
+.annotations-export :is(input[type="checkbox"], input[type="radio"]) { margin-inline-end: 8px; }
+.annotations-export label:has(input[type="radio"]) { display: block; }
+.annotations-export [data-export-preview] { border-top: 1px solid var(--annotation-border); padding-top: 8px; }
+.annotations-export [data-export-preview-body] { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.annotations-export [data-export-image] { max-width: 100%; height: auto; }
 .annotations-export [data-export-status]:empty { display: none; }
 [data-library-status]:empty { display: none; }
 .annotations-dialog [data-library-status], .annotations-list { margin-top: 10px; }

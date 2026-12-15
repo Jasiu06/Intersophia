@@ -8,6 +8,8 @@ import unittest
 from contextlib import closing
 from unittest.mock import Mock, patch
 
+from itsdangerous import BadData, URLSafeTimedSerializer
+
 from backend.github_annotations import API, ISSUES, GitHubPublisher
 
 from tests.membership_support import MembershipTestCase
@@ -159,11 +161,14 @@ class AnnotationTests(MembershipTestCase):
 
     def test_annotation_export_preview_permissions_and_ambiguous_retry(self):
         author, reader = self.access_accounts()
+        expected_image = base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=="
+        )
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute(
                 "INSERT INTO annotations (author_id,draft_key,view,target,path,comment,image,created_at) "
                 "VALUES (1,'preview','faq:home','brand','/','Uwaga',?,1)",
-                (b"approved-image",),
+                (expected_image,),
             )
         base = "/panel?widok=adnotacje&watek=1"
 
@@ -182,7 +187,10 @@ class AnnotationTests(MembershipTestCase):
             connection.execute("INSERT INTO annotation_closures VALUES (1,1,4)")
         self.assertEqual(export(reader, "preview", **fields).status_code, 403)
         self.assertEqual(export(author, "preview", **fields, reply=[999]).status_code, 400)
-        preview = export(author, "preview", **fields, reply=[1]).get_json()
+        preview = export(author, "preview", **fields, reply=[1], image_mode="include").get_json()
+        self.assertIn(self.base + "/", preview["body"])
+        self.assertEqual(preview["image_mode"], "include")
+        self.assertEqual(base64.b64decode(preview["image"]), expected_image)
         self.assertTrue(preview["proof"])
         self.assertNotIn("test@gmail.com", preview["body"])
         self.assertNotIn("@tester", preview["body"])
@@ -192,7 +200,7 @@ class AnnotationTests(MembershipTestCase):
         self.assertEqual(preview["draft"]["summary"], "Prywatny namiar [ukryto] z <div> i @tester")
         self.assertIsNone(preview["draft"]["title"])
         self.assertEqual(preview["draft"]["replies"][1]["comment"], "Pominięta odpowiedź [ukryto]")
-        self.assertEqual(export(author, "send", proof=preview["proof"]).status_code, 503)
+        self.assertEqual(export(author, "send", proof=preview["proof"], image_mode="include").status_code, 503)
         with closing(sqlite3.connect(self.path)) as connection:
             self.assertEqual(connection.execute("SELECT count(*) FROM annotation_publications").fetchone()[0], 0)
 
@@ -201,7 +209,14 @@ class AnnotationTests(MembershipTestCase):
         publisher.find.side_effect = [None, 55]
         self.app.extensions["annotation_github"] = publisher
         self.assertEqual(export(author, "send", proof="tampered").status_code, 400)
-        self.assertEqual(export(author, "send", proof=preview["proof"]).get_json()["state"], "checking")
+        self.assertEqual(export(author, "send", proof=preview["proof"], image_mode="omit").status_code, 409)
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("UPDATE annotations SET image=? WHERE id=1", (expected_image + b"changed",))
+        self.assertEqual(export(author, "send", proof=preview["proof"], image_mode="include").status_code, 409)
+        publisher.create.assert_not_called()
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("UPDATE annotations SET image=? WHERE id=1", (expected_image,))
+        self.assertEqual(export(author, "send", proof=preview["proof"], image_mode="include").get_json()["state"], "checking")
         title, sent_body = publisher.create.call_args.args
         self.assertEqual(title, "Tytuł")
         self.assertTrue(sent_body.startswith(preview["body"]))
@@ -209,17 +224,67 @@ class AnnotationTests(MembershipTestCase):
         image_path = f"/panel?publiczny_wycinek={slug}"
         guest = self.app.test_client()
         self.assertEqual(guest.get(image_path, base_url=self.base).status_code, 404)
-        self.assertEqual(export(author, "send", proof=preview["proof"]).get_json()["state"], "checking")
+        self.assertEqual(export(author, "send", proof=preview["proof"], image_mode="include").get_json()["state"], "checking")
         result = export(author, "check").get_json()
         self.assertEqual(result, {"state": "published", "url": "https://github.com/OtisRed/Intersophia/issues/55"})
-        self.assertEqual(export(author, "send", proof=preview["proof"]).get_json(), result)
+        self.assertEqual(export(author, "send", proof=preview["proof"], image_mode="include").get_json(), result)
         publisher.create.assert_called_once()
         self.assertEqual(reader.get(base, base_url=self.base).get_json()["publication"], result)
         public = guest.get(image_path, base_url=self.base)
         self.assertEqual(public.mimetype, "image/png")
-        self.assertEqual(public.data, b"approved-image")
+        self.assertEqual(public.data, base64.b64decode(preview["image"]))
         private = guest.get("/panel?widok=adnotacje&obraz=1", base_url=self.base)
         self.assertEqual(private.status_code, 401)
+
+
+    def test_annotation_export_without_image_keeps_original_private_on_retry(self):
+        author, _ = self.access_accounts()
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute(
+                "INSERT INTO annotations (author_id,draft_key,view,target,path,comment,image,created_at) "
+                "VALUES (1,'no-image','faq:home','brand','/','Uwaga',?,1)",
+                (b"private-image",),
+            )
+            connection.execute(
+                "INSERT INTO annotation_replies (annotation_id,author_id,draft_key,comment,created_at) "
+                "VALUES (1,1,'draft','Odpowiedź',2)"
+            )
+        self.client = author
+        base = "/panel?widok=adnotacje&watek=1"
+        csrf = self.csrf("/panel")
+
+        def export(action, **fields):
+            return author.post(base + f"&publikacja={action}", base_url=self.base, data={"csrf": csrf} | fields)
+
+        preview = export("preview", title="Tytuł", summary="Treść", image_mode="omit").get_json()
+        self.assertEqual(preview["image_mode"], "omit")
+        self.assertIsNone(preview["image"])
+        legacy_signer = URLSafeTimedSerializer(self.app.secret_key, salt="annotation-publication-preview")
+        with self.assertRaises(BadData):
+            legacy_signer.loads(preview["proof"])
+        legacy_proof = legacy_signer.dumps({"annotation_id": 1, "actor_id": 1, "title": "Tytuł", "body": "Treść"})
+        self.assertEqual(export("send", proof=legacy_proof, image_mode="omit").status_code, 400)
+        publisher = Mock()
+        publisher.create.side_effect = TimeoutError
+        publisher.find.side_effect = [None, 56]
+        self.app.extensions["annotation_github"] = publisher
+        self.assertEqual(export("send", proof=preview["proof"], image_mode="include").status_code, 409)
+        for _ in range(2):
+            self.assertEqual(export("send", proof=preview["proof"], image_mode="omit").get_json()["state"],
+                             "checking")
+        result = export("check").get_json()
+        self.assertEqual(result["state"], "published")
+        self.assertEqual(export("send", proof=preview["proof"], image_mode="omit").get_json(), result)
+        publisher.create.assert_called_once()
+        body = publisher.create.call_args.args[1]
+        self.assertNotIn("publiczny_wycinek", body)
+        self.assertTrue(body.startswith(preview["body"]))
+        key = re.search(r"intersophia-publication:(no-image:[A-Za-z0-9_-]{43})", body)[1]
+        guest = self.app.test_client()
+        self.assertEqual(guest.get(f"/panel?publiczny_wycinek={key}", base_url=self.base).status_code, 404)
+        image = "/panel?widok=adnotacje&obraz=1"
+        self.assertEqual(guest.get(image, base_url=self.base).status_code, 401)
+        self.assertEqual(author.get(image, base_url=self.base).data, b"private-image")
 
 
 class GitHubPublisherTests(unittest.TestCase):
