@@ -1,4 +1,3 @@
-import { SITE_CONTENT } from './content.js';
 import {
   createAccordionItem, createStaticAccordionBlock, formatMarkdown, setPanelAccessibilityState,
 } from './components/faq/accordion.js';
@@ -104,8 +103,8 @@ import {
   function initDomCache() {
     // Cache social icons and containers once to avoid repeated DOM queries
     dom.socialIcons = {
-      desktop: Array.from(document.querySelectorAll('.socials-desktop .icon-btn')),
-      mobile: Array.from(document.querySelectorAll('.socials-mobile .icon-btn')),
+      desktop: Array.from(document.querySelectorAll('.footer-socials a')),
+      mobile: Array.from(document.querySelectorAll('.footer-socials a')),
       mobileContainer: document.querySelector('.socials-mobile'),
     };
   }
@@ -117,7 +116,6 @@ import {
    * @function init
    */
   async function init() {
-    renderFooter(document.querySelector('.mobile-footer'));
     bindGlobalListeners();
     
     // Show loading state immediately for better perceived performance
@@ -144,7 +142,7 @@ import {
    * @throws {Error} When fetch fails or data format is invalid
    */
   async function loadFaqData() {
-    const response = await fetch('assets/faq-data.json', { cache: 'no-store' });
+    const response = await fetch('/assets/faq-data.json', { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (!Array.isArray(data)) throw new Error('FAQ musi być tablicą sekcji');
@@ -179,6 +177,7 @@ import {
     if (state.activeId && state.questions.has(state.activeId)) {
       renderDesktopQuestion(state.activeId);
       updateSidebarActive(state.activeId);
+      setHashQuestionId(state.activeId);
       syncMobileAccordion(state.activeId, { scroll: false, focus: false });
       if (hashCandidate && hashCandidate !== 'kim-jestesmy') {
         scrollToFaq(hashCandidate);
@@ -288,23 +287,6 @@ import {
     }
   }
 
-  function renderFooter(container) {
-    if (!container) return;
-    container.dataset.annotationTarget = 'page-footer';
-    const small = document.createElement('small');
-    small.append(document.createTextNode(SITE_CONTENT.footer.heading), document.createElement('br'));
-    SITE_CONTENT.footer.authors.forEach((author, index) => {
-      if (index) small.append(document.createTextNode(' | '));
-      const link = document.createElement('a');
-      link.href = author.url;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.textContent = author.name;
-      small.append(link);
-    });
-    container.replaceChildren(small);
-  }
-
   function ensureSidebarContent() {
     if (!dom.sidebar) return null;
 
@@ -314,11 +296,6 @@ import {
     const content = document.createElement('div');
     content.className = 'sidebar-content';
     dom.sidebar.appendChild(content);
-
-    const footer = document.createElement('footer');
-    footer.className = 'sidebar-footer';
-    renderFooter(footer);
-    dom.sidebar.appendChild(footer);
 
     state.elements.sidebar.clear();
     return content;

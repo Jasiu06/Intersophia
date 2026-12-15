@@ -18,13 +18,16 @@ def git(repo, *args):
 
 def stage_public_site(repo, revision, stage):
     root = f"{revision}:frontend" if git(repo, "ls-tree", revision, "frontend") else revision
-    archive = git(repo, "archive", root, "index.html", "assets")
+    pages = ["index.html"]
+    if git(repo, "ls-tree", root, "o-nas/index.html"):
+        pages.append("o-nas/index.html")
+    archive = git(repo, "archive", root, *pages, "assets")
     stage.mkdir(mode=0o755)
     with tarfile.open(fileobj=io.BytesIO(archive)) as files:
         for entry in files:
             path = PurePosixPath(entry.name)
             if (path.is_absolute() or ".." in path.parts or not path.parts
-                    or (path != PurePosixPath("index.html") and path.parts[0] != "assets")
+                    or (entry.name not in {*pages, "o-nas"} and path.parts[0] != "assets")
                     or not (entry.isfile() or entry.isdir())):
                 raise ValueError(f"Unexpected archive entry: {entry.name}")
             output = stage.joinpath(*path.parts)
@@ -33,7 +36,7 @@ def stage_public_site(repo, revision, stage):
             else:
                 output.parent.mkdir(parents=True, exist_ok=True)
                 output.write_bytes(files.extractfile(entry).read())
-    for path in ("index.html", "assets/css/styles.css", "assets/js/main.js",
+    for path in (*pages, "assets/css/styles.css", "assets/js/main.js",
                  "assets/js/content.js", "assets/logo.svg"):
         if (stage / path).stat().st_size == 0:
             raise ValueError(f"Empty required file: {path}")

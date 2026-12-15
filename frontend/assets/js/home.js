@@ -1,7 +1,6 @@
-const theme = document.querySelector('.public-theme');
-const menu = document.getElementById('public-menu');
-const menuButton = document.querySelector('.public-menu-toggle');
-const narrow = matchMedia('(max-width: 720px)');
+const theme = document.getElementById('theme-toggle');
+const menu = document.getElementById('main-menu');
+const menuToggle = document.getElementById('menu-toggle');
 
 function setTheme(light) {
   document.body.classList.toggle('light-theme', light);
@@ -25,30 +24,46 @@ theme.addEventListener('click', () => {
 });
 
 function setMenu(open) {
-  menu.hidden = narrow.matches && !open;
-  menuButton.setAttribute('aria-expanded', String(narrow.matches && open));
+  menu.classList.toggle('is-open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
 }
 
-function syncMenu() {
-  menuButton.hidden = !narrow.matches;
-  setMenu(false);
-}
-
-menuButton.addEventListener('click', () => setMenu(menu.hidden));
-menuButton.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') setMenu(false);
-});
+menuToggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
 menu.addEventListener('click', (event) => {
-  if (narrow.matches && event.target.closest('a')) {
-    setMenu(false);
-    menuButton.focus({ preventScroll: true });
-  }
+  if (event.target.closest('a')) setMenu(false);
 });
-menu.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && narrow.matches) {
-    setMenu(false);
-    menuButton.focus();
-  }
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('header')) setMenu(false);
 });
-narrow.addEventListener('change', syncMenu);
-syncMenu();
+document.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || event.key !== 'Escape' || !menu.classList.contains('is-open')) return;
+  setMenu(false);
+  menuToggle.focus();
+});
+
+let faqIds;
+
+async function followOldFaqLink() {
+  const { pathname, hash, search } = location;
+  if (pathname !== '/' || !hash) return;
+
+  try {
+    const id = decodeURIComponent(hash.slice(1));
+    if (document.getElementById(id)) return;
+    faqIds ??= fetch('/assets/faq-data.json', { cache: 'no-store' }).then(async (response) => {
+      if (!response.ok) throw new Error('FAQ unavailable');
+      const sections = await response.json();
+      return new Set(sections.flatMap(section => section.items.map(item => item.id)));
+    });
+    const questions = await faqIds;
+    if (location.hash === hash && questions.has(id.replace(/^q-/, ''))) {
+      location.replace('/o-nas/' + search + hash);
+    }
+  } catch {
+    faqIds = undefined;
+  }
+}
+
+window.addEventListener('hashchange', followOldFaqLink);
+followOldFaqLink();
