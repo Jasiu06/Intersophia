@@ -35,3 +35,11 @@ flask --app membership:create_app close-account 1 --reviewed-materials - --confi
 ```
 
 Przekaż JSON przez standardowe wejście z prywatnego źródła. Nie zapisuj pliku przeglądu ani danych konta w repozytorium lub w logu poleceń. Wynik zawiera tylko liczniki i numery sprawdzonych zgłoszeń. Polecenie wykonane ponownie dla tego samego identyfikatora zwraca informację o wcześniejszym zamknięciu. Konto Opiekuna wymaga wcześniej przekazania roli. Wspólny anonimowy autor oraz techniczny wpis dawnego konta nie są widoczni w katalogu. Zarezerwowany dawny identyfikator uniemożliwia ożywienie starej sesji.
+
+## Odtworzenie po zamknięciu konta
+
+Odtwórz kopię PostgreSQL w osobnej bazie, bez ruchu użytkowników. Przed przełączeniem portalu Opiekun sprawdza zamknięcia kont, inne zmiany dostępu i usunięcia od daty kopii na podstawie prywatnego rejestru poza odtwarzaną bazą. Dla każdej sprawy zweryfikuj tożsamość odzyskanego rekordu przed użyciem polecenia zamknięcia i ponów uzgodnioną anonimizację. Jeśli rejestr jest niekompletny, pozostaw odtworzoną instancję odłączoną do czasu uzgodnienia dostępu.
+
+Wygaś wszystkie odtworzone, jeszcze ważne i niewykorzystane zaproszenia. W odizolowanej bazie ustaw `expires_at` na bieżący czas dla rekordów, które spełniają `used_by IS NULL AND expires_at > bieżący czas`, a następnie uruchom zwykłe czyszczenie historii w tym środowisku. Przed udostępnieniem odtworzonej instancji użyj nowego klucza sesji. Nowe zaproszenia wystawiaj dopiero po uzgodnieniu dostępu.
+
+Próba na fikcyjnych danych potwierdziła, że starszy zrzut przywraca członkowi dostęp i ważność zaproszenia. Po dwukrotnym wykonaniu procedury zamknięcia dostęp ze starej sesji został odrzucony. Po wygaszeniu stare zaproszenie zwróciło HTTP 410, a nowo wystawione zwróciło HTTP 303 do logowania. Zrzut i odtworzenie wykonano narzędziami `pg_dump -Fc` oraz `pg_restore --exit-on-error` na PostgreSQL 18.

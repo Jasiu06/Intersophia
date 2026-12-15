@@ -67,7 +67,10 @@
         <dt>Tematy, adnotacje, odpowiedzi i załączniki</dt>
         <dd>Po zamknięciu konta wszystkie materiały zachowujemy na potrzeby dalszej działalności portalu po ich skutecznej anonimizacji. <span class="privacy-pending">[Proponowany termin to 30 dni od zamknięcia konta. Potwierdzić procedurę przeglądu treści i załączników oraz postępowanie z materiałami oczekującymi na skuteczną anonimizację.]</span></dd>
         <dt>Logi i kopie zapasowe</dt>
-        <dd>Dziennik błędów serwera WWW podlega dziennej rotacji z zachowaniem do 14 poprzednich plików. <span class="privacy-pending">[Potwierdzić osobno retencję dzienników aplikacji i dostawców oraz kopii zapasowych PostgreSQL, wraz z postępowaniem po odtworzeniu kopii.]</span></dd>
+        <dd>
+          <p>Dziennik błędów serwera WWW obracamy codziennie i zachowujemy do 14 poprzednich plików. Dzienniki aplikacji i tunelu trafiają do dziennika systemowego ze wspólnym limitem 500 MB dla usług serwera. Starsze wpisy są usuwane w miarę zapełniania tego limitu, więc nie mają stałego okresu przechowywania. Nie eksportujemy logów ruchu Cloudflare do własnego magazynu. Dane przechowywane przez dostawców podlegają zasadom odpowiednich usług.</p>
+          <p>W środowisku testowym zachowujemy ręczne kopie migracyjne. Nie mamy potwierdzonego harmonogramu ani okresu przechowywania kopii PostgreSQL. Starsza kopia może zawierać dane usunięte z bieżącej aplikacji. Przed ponownym udostępnieniem odtworzonego portalu ponawiamy zamknięcia kont, usunięcia i anonimizację oraz unieważniamy odtworzone linki zaproszeń.</p>
+        </dd>
         <dt>Korespondencja oraz sprawy sporne</dt>
         <dd>Przez czas obsługi sprawy, a gdy jest to potrzebne do ustalenia lub obrony roszczeń, przez właściwy okres ich dochodzenia.</dd>
       </dl>
