@@ -107,7 +107,7 @@ def configure(app):
     key_file = app.config["ANNOTATION_GITHUB_KEY_FILE"]
     if app_id and app_id.isdecimal() and installation_id and installation_id.isdecimal() and key_file:
         app.extensions["annotation_github"] = GitHubPublisher(app_id, installation_id, key_file)
-    app.extensions["annotation_preview_signer"] = URLSafeTimedSerializer(app.secret_key, salt="annotation-publication-preview")
+    app.extensions["annotation_preview_signer"] = URLSafeTimedSerializer(app.secret_key, salt="annotation-publication-preview-v2")
 
 
 def discussion_state(connection, annotation_id, can_manage):

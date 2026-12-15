@@ -8,6 +8,8 @@ import unittest
 from contextlib import closing
 from unittest.mock import Mock, patch
 
+from itsdangerous import BadData, URLSafeTimedSerializer
+
 from backend.github_annotations import API, ISSUES, GitHubPublisher
 
 from tests.membership_support import MembershipTestCase
@@ -257,6 +259,11 @@ class AnnotationTests(MembershipTestCase):
         preview = export("preview", title="Tytuł", summary="Treść", image_mode="omit").get_json()
         self.assertEqual(preview["image_mode"], "omit")
         self.assertIsNone(preview["image"])
+        legacy_signer = URLSafeTimedSerializer(self.app.secret_key, salt="annotation-publication-preview")
+        with self.assertRaises(BadData):
+            legacy_signer.loads(preview["proof"])
+        legacy_proof = legacy_signer.dumps({"annotation_id": 1, "actor_id": 1, "title": "Tytuł", "body": "Treść"})
+        self.assertEqual(export("send", proof=legacy_proof, image_mode="omit").status_code, 400)
         publisher = Mock()
         publisher.create.side_effect = TimeoutError
         publisher.find.side_effect = [None, 56]
