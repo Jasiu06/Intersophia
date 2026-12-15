@@ -27,7 +27,7 @@ def publication_status(connection, annotation_id):
 
 def find_public_image(connection, public_key):
     return connection.execute(
-        "SELECT image FROM annotation_publications WHERE public_key=? AND state=?",
+        "SELECT image FROM annotation_publications WHERE public_key=? AND state=? AND length(image)>0",
         (public_key, AnnotationPublicationState.PUBLISHED),
     ).fetchone()
 
@@ -60,14 +60,14 @@ def find_publication(connection, annotation_id):
     ).fetchone()
 
 
-def reserve_publication(connection, public_key, requested_at, annotation_id):
+def reserve_publication(connection, public_key, requested_at, annotation_id, image):
     connection.execute(
         "INSERT INTO annotation_publications (annotation_id,public_key,image,requested_at,state) "
-        "SELECT id,?,image,?,? FROM annotations WHERE id=? "
+        "VALUES (?,?,?,?,?) "
         "ON CONFLICT(annotation_id) DO UPDATE SET public_key=excluded.public_key,"
         "image=excluded.image,requested_at=excluded.requested_at,state=excluded.state "
         "WHERE annotation_publications.state=?",
-        (public_key, requested_at, AnnotationPublicationState.SENDING, annotation_id,
+        (annotation_id, public_key, image, requested_at, AnnotationPublicationState.SENDING,
          AnnotationPublicationState.FAILED),
     )
 

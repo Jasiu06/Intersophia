@@ -9,6 +9,11 @@ export function annotationExport(library, csrf, api, reposition) {
   const title = form.elements.title;
   const summary = form.elements.summary;
   const choices = fields.querySelector('[data-export-choices]');
+  const preview = fields.querySelector('[data-export-preview]');
+  const previewTitle = preview.querySelector('[data-export-preview-title]');
+  const previewBody = preview.querySelector('[data-export-preview-body]');
+  const image = preview.querySelector('[data-export-image]');
+  const imageNote = preview.querySelector('[data-export-image-note]');
   const retry = fields.querySelector('[data-export-retry]');
   const cancel = section.querySelector('[data-export-cancel]');
   const confirm = section.querySelector('[data-export-confirm]');
@@ -19,7 +24,13 @@ export function annotationExport(library, csrf, api, reposition) {
   let previewTimer;
   let previewRevision = 0;
 
+  function hidePreview() {
+    preview.hidden = true;
+    image.removeAttribute('src');
+  }
+
   function hideEditor() {
+    hidePreview();
     clearTimeout(previewTimer);
     previewRevision++;
     const wasOpen = !fields.hidden;
@@ -79,6 +90,7 @@ export function annotationExport(library, csrf, api, reposition) {
     clearTimeout(previewTimer);
     const revision = ++previewRevision;
     const selected = current;
+    hidePreview();
     proof = null;
     confirm.disabled = true;
     retry.hidden = true;
@@ -92,6 +104,11 @@ export function annotationExport(library, csrf, api, reposition) {
         const data = await request('preview', selected, new FormData(form));
         if (revision !== previewRevision || current !== selected) return;
         proof = data.proof;
+        previewTitle.textContent = data.title;
+        previewBody.textContent = data.body;
+        image.hidden = imageNote.hidden = !data.image;
+        if (data.image) image.src = `data:image/png;base64,${data.image}`;
+        preview.hidden = false;
         const draft = data.draft;
         let redacted = false;
         if (typeof draft?.title === 'string') { title.value = draft.title; redacted = true; }
@@ -149,6 +166,7 @@ export function annotationExport(library, csrf, api, reposition) {
     if (!current.draftInitialized) {
       title.value = current.entry.comment.trim().split('\n')[0].slice(0, 100);
       summary.value = current.entry.comment;
+      form.elements.image_mode.value = 'omit';
       choices.replaceChildren(...current.thread.replies.map(reply => {
         const label = document.createElement('label');
         const checkbox = document.createElement('input');
@@ -184,6 +202,7 @@ export function annotationExport(library, csrf, api, reposition) {
     if (!proof || !current?.thread.publication_configured) return;
     const data = new FormData();
     data.set('proof', proof);
+    data.set('image_mode', form.elements.image_mode.value);
     void send('send', data);
   });
   check.addEventListener('click', () => void send('check', new FormData()));

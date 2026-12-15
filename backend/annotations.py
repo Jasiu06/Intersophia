@@ -1,4 +1,6 @@
 """Annotation capture, discussion and GitHub publication."""
+from base64 import b64encode
+from hashlib import sha256
 import re
 import secrets
 import struct
@@ -137,6 +139,12 @@ def public_annotation_image(public_key):
     return Response(row["image"], mimetype="image/png")
 
 def export_preview(connection, annotation, user):
+    image_mode = request.form.get("image_mode", "omit")
+    if image_mode not in {"include", "omit"}:
+        abort(400)
+    image = repository.find_image(connection, annotation["id"])["image"] if image_mode == "include" else b""
+    if image_mode == "include" and not image:
+        abort(409)
     raw_title = request.form.get("title", "")
     raw_summary = request.form.get("summary", "")
     clean_title, clean_summary = redact(raw_title), redact(raw_summary)
@@ -155,13 +163,15 @@ def export_preview(connection, annotation, user):
         body += "\n\n### Wybrane odpowiedzi\n\n" + "\n\n---\n\n".join(context)
     if len(body) > 12000:
         abort(400)
-    payload = {"annotation_id": annotation["id"], "actor_id": user["id"], "title": title, "body": body}
+    payload = {"annotation_id": annotation["id"], "actor_id": user["id"], "title": title, "body": body,
+               "image_mode": image_mode, "image_sha256": sha256(image).hexdigest() if image else None}
     draft = {
         "title": clean_title if clean_title != raw_title else None,
         "summary": clean_summary if clean_summary != raw_summary else None,
         "replies": [{"id": reply["id"], "comment": redact(reply["comment"])} for reply in replies],
     }
-    return {"title": title, "body": body, "proof": current_app.extensions["annotation_preview_signer"].dumps(payload), "draft": draft}
+    return {"title": title, "body": body, "proof": current_app.extensions["annotation_preview_signer"].dumps(payload),
+            "image": b64encode(image).decode("ascii") if image else None, "draft": draft}
 
 def annotation_export(connection, annotation_id):
     request.max_content_length = 64 * 1024
@@ -193,6 +203,9 @@ def annotation_export(connection, annotation_id):
             abort(400)
         if proof and (proof["annotation_id"] != annotation_id or proof["actor_id"] != user["id"]):
             abort(403)
+        if proof and (proof.get("image_mode") not in {"include", "omit"}
+                      or proof["image_mode"] != request.form.get("image_mode", "omit")):
+            return {"error": "Wariant wycinka zmienił się. Przygotuj podgląd ponownie."}, 409
         row = repository.find_publication(connection, annotation_id)
         if row and row["state"] == AnnotationPublicationState.PUBLISHED:
             return export_status(row)
@@ -200,9 +213,15 @@ def annotation_export(connection, annotation_id):
             return {"error": "GitHub App nie jest jeszcze podpięta."}, 503
         create = action == "send" and (row is None or row["state"] == AnnotationPublicationState.FAILED)
         if create:
+            image = repository.find_image(connection, annotation_id)["image"] if proof["image_mode"] == "include" else b""
+            if (sha256(image).hexdigest() if image else None) != proof["image_sha256"]:
+                return {"error": "Wycinek zmienił się. Przygotuj podgląd ponownie."}, 409
             public_key = secrets.token_urlsafe(32)
+            if not image:
+                # The reconciliation marker must not be a valid public image token.
+                public_key = "no-image:" + public_key
             requested_at = int(time.time())
-            repository.reserve_publication(connection, public_key, requested_at, annotation_id)
+            repository.reserve_publication(connection, public_key, requested_at, annotation_id, image)
         elif row and row["state"] in PENDING_ANNOTATION_PUBLICATION_STATES:
             public_key, requested_at = row["public_key"], row["requested_at"]
         else:
@@ -211,9 +230,11 @@ def annotation_export(connection, annotation_id):
     marker = f"<!-- intersophia-publication:{public_key} -->"
     try:
         if create:
-            image_url = current_app.config["PUBLIC_ORIGIN"].rstrip("/") + url_for("panel.index", publiczny_wycinek=public_key)
-            body = f"{proof['body']}\n\n![Zatwierdzony wycinek]({image_url})\n\n{marker}"
-            number = publisher.create(proof["title"], body)
+            body = proof["body"]
+            if image:
+                image_url = current_app.config["PUBLIC_ORIGIN"].rstrip("/") + url_for("panel.index", publiczny_wycinek=public_key)
+                body += f"\n\n![Zatwierdzony wycinek]({image_url})"
+            number = publisher.create(proof["title"], f"{body}\n\n{marker}")
         else:
             number = publisher.find(marker, requested_at)
         state = AnnotationPublicationState.PUBLISHED if number else AnnotationPublicationState.CHECKING

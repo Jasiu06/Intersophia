@@ -32,8 +32,10 @@ variable names a private PEM readable by the service. Never put the private key
 in a release or in Git. Both IDs are numeric.
 
 The panel asks for a preview confirmation and retains the issue URL once known.
-Only the confirmed image copy becomes public, at the host that published the
-issue. Preserve that origin and the shared account database across releases.
+The preview shows the exact image bytes proposed for publication. Only the
+confirmed image copy becomes public, at the host that published the issue.
+Publishing without the image keeps the original private and creates no public
+image link. Preserve that origin and the shared account database across releases.
 `Sprawdź wynik na GitHubie` reconciles uncertain outcomes by checking for the
 app and publication identifier. An uncertain result never causes another issue
 creation request, including after a restart. Resolve prolonged uncertainty

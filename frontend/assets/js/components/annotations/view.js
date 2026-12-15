@@ -62,6 +62,17 @@ export function createAnnotationView() {
             <label for="annotation-export-summary">Opis zgłoszenia</label>
             <textarea id="annotation-export-summary" name="summary" rows="4" maxlength="3000" required></textarea>
             <fieldset><legend>Odpowiedzi do opublikowania</legend><div data-export-choices></div></fieldset>
+            <fieldset>
+              <legend>Wycinek</legend>
+              <label><input type="radio" name="image_mode" value="omit" checked> Opublikuj bez obrazka</label>
+              <label><input type="radio" name="image_mode" value="include"> Dołącz publiczny wycinek</label>
+            </fieldset>
+            <section data-export-preview hidden aria-label="Treść publicznego zgłoszenia">
+              <strong data-export-preview-title></strong>
+              <pre data-export-preview-body></pre>
+              <p data-export-image-note hidden>Ten wycinek po publikacji będzie widoczny bez logowania.</p>
+              <img data-export-image alt="Wycinek do publicznego zgłoszenia" hidden>
+            </section>
             <p>Do zgłoszenia dołączymy zapisany wycinek i adres widoku.</p>
             <button type="submit" data-export-retry hidden>Sprawdź ponownie</button>
           </form>
