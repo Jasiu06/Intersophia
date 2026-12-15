@@ -171,7 +171,7 @@ def export_preview(connection, annotation, user):
         "replies": [{"id": reply["id"], "comment": redact(reply["comment"])} for reply in replies],
     }
     return {"title": title, "body": body, "proof": current_app.extensions["annotation_preview_signer"].dumps(payload),
-            "image": b64encode(image).decode("ascii") if image else None, "draft": draft}
+            "image_mode": image_mode, "image": b64encode(image).decode("ascii") if image else None, "draft": draft}
 
 def annotation_export(connection, annotation_id):
     request.max_content_length = 64 * 1024

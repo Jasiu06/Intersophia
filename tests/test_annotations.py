@@ -187,6 +187,7 @@ class AnnotationTests(MembershipTestCase):
         self.assertEqual(export(author, "preview", **fields, reply=[999]).status_code, 400)
         preview = export(author, "preview", **fields, reply=[1], image_mode="include").get_json()
         self.assertIn(self.base + "/", preview["body"])
+        self.assertEqual(preview["image_mode"], "include")
         self.assertEqual(base64.b64decode(preview["image"]), expected_image)
         self.assertTrue(preview["proof"])
         self.assertNotIn("test@gmail.com", preview["body"])
@@ -254,6 +255,7 @@ class AnnotationTests(MembershipTestCase):
             return author.post(base + f"&publikacja={action}", base_url=self.base, data={"csrf": csrf} | fields)
 
         preview = export("preview", title="Tytuł", summary="Treść", image_mode="omit").get_json()
+        self.assertEqual(preview["image_mode"], "omit")
         self.assertIsNone(preview["image"])
         publisher = Mock()
         publisher.create.side_effect = TimeoutError

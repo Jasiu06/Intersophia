@@ -73,7 +73,6 @@ export function createAnnotationView() {
               <p data-export-image-note hidden>Ten wycinek po publikacji będzie widoczny bez logowania.</p>
               <img data-export-image alt="Wycinek do publicznego zgłoszenia" hidden>
             </section>
-            <p>Do zgłoszenia dołączymy zapisany wycinek i adres widoku.</p>
             <button type="submit" data-export-retry hidden>Sprawdź ponownie</button>
           </form>
         </div>

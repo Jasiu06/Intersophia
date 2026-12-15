@@ -101,8 +101,14 @@ export function annotationExport(library, csrf, api, reposition) {
     status.textContent = 'Sprawdzam treść zgłoszenia…';
     previewTimer = setTimeout(async () => {
       try {
-        const data = await request('preview', selected, new FormData(form));
+        const draftForm = new FormData(form);
+        const mode = draftForm.get('image_mode');
+        const data = await request('preview', selected, draftForm);
         if (revision !== previewRevision || current !== selected) return;
+        // An older backend always includes an image. Require an explicit, matching preview.
+        if (data.image_mode !== mode || (mode === 'include' ? !data.image : data.image !== null)) {
+          throw new Error('Brak aktualnego podglądu eksportu. Odśwież stronę i spróbuj ponownie.');
+        }
         proof = data.proof;
         previewTitle.textContent = data.title;
         previewBody.textContent = data.body;
