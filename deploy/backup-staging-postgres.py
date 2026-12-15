@@ -37,9 +37,7 @@ def main():
             or {"dbname", "host", "hostaddr", "service"}.intersection(options)):
         raise SystemExit("Expected intersophia_dev over verified PostgreSQL TLS.")
 
-    env = {key: value for key, value in os.environ.items()
-           if key != "INTERSOPHIA_POSTGRES_DSN" and not key.startswith("PG")}
-    env["PGDATABASE"] = dsn
+    env = {"PGDATABASE": dsn}
     name = datetime.now(timezone.utc).strftime("intersophia-dev-%Y-%m-%dT%H%M%SZ.dump")
     destination = BACKUP_DIR / name
     with tempfile.NamedTemporaryFile(dir=BACKUP_DIR, prefix=".incomplete-") as snapshot:
@@ -51,7 +49,7 @@ def main():
             raise SystemExit("pg_dump failed or produced an empty snapshot.")
         with tempfile.TemporaryFile() as catalog:
             result = subprocess.run(
-                [PG_BIN / "pg_restore", "--list", snapshot.name], env=env,
+                [PG_BIN / "pg_restore", "--list", snapshot.name], env={},
                 stdout=catalog, stderr=subprocess.PIPE,
             )
             if result.returncode or not catalog.tell():

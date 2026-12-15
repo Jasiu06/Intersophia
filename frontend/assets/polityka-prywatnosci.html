@@ -31,7 +31,7 @@
       <h2>2. Jakie dane przetwarzamy i skąd je mamy</h2>
 
       <ul>
-        <li><strong>Zaproszenie i konto.</strong> Osoba wystawiająca zaproszenie może podać Twój Gmail przed założeniem konta. Zapisujemy adres i historię zaproszenia. Osoba zapraszająca przekazuje Ci ręcznie jednorazowy link i odnośnik do tej polityki. Gdy zaczynasz logowanie z zaproszenia, przekazujemy ten adres Google jako podpowiedź wyboru konta. Od Google otrzymujemy nazwę profilu, adres Gmail, identyfikator konta i informację o weryfikacji adresu. Dostęp do panelu wymaga zaproszenia i zweryfikowanego Gmaila zgodnego z zaproszeniem.</li>
+        <li><strong>Zaproszenie i konto.</strong> Osoba wystawiająca zaproszenie może podać Twój Gmail przed założeniem konta. Zapisujemy adres i historię zaproszenia. Link otrzymujesz bezpośrednio od osoby zapraszającej. Gotowa wiadomość w panelu zawiera ten link i odnośnik do tej polityki, dostępnej również na ekranie logowania. Gdy zaczynasz logowanie z zaproszenia, przekazujemy ten adres Google jako podpowiedź wyboru konta. Od Google otrzymujemy nazwę profilu, adres Gmail, identyfikator konta i informację o weryfikacji adresu. Dostęp do panelu wymaga zaproszenia i zweryfikowanego Gmaila zgodnego z zaproszeniem.</li>
         <li><strong>Korzystanie z portalu.</strong> Zapisujemy Twoją rolę, stan dostępu, dane profilu, które podajesz, oraz dodane przez Ciebie materiały i aktywność. Uzupełnienie profilu i dodawanie treści są dobrowolne.</li>
         <li><strong>Kontakt i dane techniczne.</strong> Przetwarzamy dane sesji oraz dane z korespondencji. Dziennik błędów może zawierać adres IP i ścieżkę żądania.</li>
       </ul>
@@ -72,7 +72,7 @@
         <dt>Logi i kopie zapasowe</dt>
         <dd>
           <p>Dziennik błędów serwera WWW obracamy codziennie i zachowujemy do 14 poprzednich plików. Dzienniki aplikacji i tunelu trafiają do dziennika systemowego ze wspólnym limitem 500 MB dla usług serwera. Starsze wpisy są usuwane w miarę zapełniania tego limitu, więc nie mają stałego okresu przechowywania. Dla domeny Portalu nie korzystamy z eksportu dzienników Cloudflare Logpush. Dane przechowywane przez dostawców podlegają zasadom odpowiednich usług.</p>
-          <p>Harmonogram kopii zapasowych PostgreSQL przewiduje jedną kopię na dobę i 14 dni przechowywania. W środowisku testowym zachowujemy też wcześniejsze ręczne kopie migracyjne. Starsza kopia może zawierać dane usunięte z bieżącej aplikacji. Przed ponownym udostępnieniem odtworzonego portalu ponawiamy zmiany dostępu, zamknięcia kont, usunięcia i anonimizację oraz unieważniamy odtworzone linki zaproszeń.</p>
+          <p>W środowisku testowym codziennie wykonujemy kopię PostgreSQL na Mikrusie. Po udanym zapisie usuwamy kopie z tego harmonogramu mające co najmniej 14 dni. Po awarii tworzenia kopii starszy plik może pozostać do następnego udanego zapisu. Wcześniejsze ręczne kopie migracyjne przechowujemy osobno. Starsza kopia może zawierać dane usunięte z bieżącej aplikacji. Przed ponownym udostępnieniem odtworzonego portalu ponawiamy zmiany dostępu, zamknięcia kont, usunięcia i anonimizację oraz unieważniamy odtworzone linki zaproszeń.</p>
         </dd>
         <dt>Korespondencja oraz sprawy sporne</dt>
         <dd>Przez czas obsługi sprawy, a gdy jest to potrzebne do ustalenia lub obrony roszczeń, przez właściwy okres ich dochodzenia.</dd>
