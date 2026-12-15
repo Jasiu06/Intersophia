@@ -146,6 +146,28 @@ p {
   flex-direction: column;
 }
 
+.home-footer {
+  flex: 0 0 auto;
+  margin-top: 16px;
+  font-size: var(--font-xs);
+}
+
+.home-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+}
+
+.home-footer a {
+  color: var(--muted);
+}
+
+.home-footer a:hover,
+.home-footer a:focus-visible {
+  color: var(--text);
+}
+
 .card-surface {
   background: var(--card-gradient);
   border: 1px solid var(--card-border);
