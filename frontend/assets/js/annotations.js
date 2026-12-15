@@ -213,7 +213,9 @@ async function start() {
     }
     if (!isSpace(entry.target)) {
       const anchors = findAnchors(entry);
-      if (!anchors.some(visibleRect)) anchors[0]?.scrollIntoView({ block: 'center', inline: 'nearest' });
+      if ((!direct && isLegacyFaqArea(entry)) || !anchors.some(visibleRect)) {
+        anchors[0]?.scrollIntoView({ block: 'center', inline: 'nearest' });
+      }
     }
     positionContext();
     library.scrollTop = 0;
