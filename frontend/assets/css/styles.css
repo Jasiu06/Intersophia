@@ -136,16 +136,6 @@ p {
 .font-semibold { font-weight: 600; }
 .font-bold { font-weight: 700; }
 
-.container {
-  max-width: 1200px;
-  height: calc(100vh - var(--header-height));
-  margin: 0 auto;
-  padding: 0 24px 32px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-}
-
 .home-footer {
   flex: 0 0 auto;
   margin-top: 16px;
@@ -166,6 +156,16 @@ p {
 .home-footer a:hover,
 .home-footer a:focus-visible {
   color: var(--text);
+}
+
+.container {
+  max-width: 1200px;
+  height: calc(100vh - var(--header-height));
+  margin: 0 auto;
+  padding: 0 24px 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
 .card-surface {
