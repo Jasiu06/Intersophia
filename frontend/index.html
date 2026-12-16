@@ -18,7 +18,7 @@
 
   <!-- styles + optional script -->
   <link rel="icon" href="/assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="/assets/css/home.css?v=pr19-layout">
+  <link rel="stylesheet" href="/assets/css/home.css?v=pr19-copy">
   <link rel="stylesheet" href="/assets/css/public-fonts.css">
   <script type="module" src="/assets/js/home.js?v=pr19-layout"></script>
   <script type="module" src="/assets/js/annotations.js?v=faq-legacy-anchors-scroll"></script>
@@ -28,13 +28,13 @@
   <!-- ===== HEADER ===== -->
   <header>
     <div class="bar">
-        <div class="logo-banner">
+        <h1 class="logo-banner" aria-label="Intersophia">
             <a href="/"
                class="logo-link" data-annotation-target="brand"
                aria-label="Strona główna"
                style="--logo-url: url('/assets/logo-home.svg');">
             </a>
-        </div>
+        </h1>
 
         <nav class="menu" id="main-menu" aria-label="Nawigacja główna">
             <div class="menu-item"><a href="/#dzialalnosc">Działalność</a></div>
@@ -66,44 +66,46 @@
   <!-- ===== MAIN CONTENT ===== -->
   <main>
     <div class="container">
-	<div class="main-content">
-		<!-- ===== MAIN CONTENT CARDS ===== -->
-		<section class="main-content-card" id="dzialalnosc">
-			<p class="main-content-preheader">Poprzednie wydarzenie</p>
-			<div class="main-content-card-grid">
-				<div class="main-card duotone-box" id="main-card-1" style="--card-bg: var(--brand-economy);">
-					<div class="duotone-bg"></div>
-					<p class="main-card-header">Od przybytku głowa boli</p>
-					<p class="main-card-subheader">Ekonomia nadmiaru. Andrzej Leder.</p>
-					<p class="main-card-date">4 XI 2026</p>
-				</div>
-				<div class="main-card duotone-box" id="main-card-2" style="--card-bg: var(--brand-philosophy);">
-					<div class="duotone-bg"></div>
-					<p class="main-card-header">Czy AI może się obrazić?</p>
-					<p class="main-card-subheader"></p>
-					<p class="main-card-date">28 X 2026</p>
-				</div>
-			</div>
-		</section>
-		<!-- ===== MAIN CONTENT NEXT EVENT ===== -->
-		<div class="main-content-next-event">
-			<p class="main-content-preheader">Ostatnie wydarzenie</p>
-			<div class="main-content-next-event-box duotone-box" style="--card-bg: var(--brand-sociology);">
-				<div class="duotone-bg"></div>
-				<p class="main-content-next-event-header">Najstarszy zawód świata: Czy artyści są nam winni sztukę?</p>
-				<p class="main-content-next-event-info">25 XI 2026, 18:30 | Sala 319 bud. C</p>
-				<p class="main-content-next-event-description">Kim jesteś, jeśli płacą ci za to, aby zadowalać? Czy możemy wywierać presję na G.R.R. Martinie, żeby pisał nam kolejne książki? Czy możemy oczekiwać, żeby obraz był obiektywnie piękny i prosty do interpretacji? Co z kradzieżą? Czy istnieje etyczne piractwo? Tematem spotkania była praca artystów</p>
-			</div>
-		</div>
-		<!-- ===== MAIN CONTENT ABOUT ===== -->
-		<div class="main-content-about">
-			<p class="main-content-preheader">O nas</p>
-			<p><strong>Intersophia</strong> to Studenckie Koło Naukowe (SKN) na Uniwersytecie Ekonomicznym w Poznaniu (UEP) poświęcone zagadnieniom z zakresu filozofii i teorii społecznej, pozwalające nam spojrzeć na ekonomię i zarządzanie z zupełnie innej — bardziej krytycznej — perspektywy. Jesteśmy przestrzenią stworzoną przez studentów dla studentów, by wspólnie rozwijać się poza salą wykładową.</p>
-			<p>Nasze koło stanowi tzw. "<a href="https://pl.wikipedia.org/wiki/Trzecie_miejsce">trzecie miejsce</a>", gdzie możesz wziąć oddech, wyłączyć na chwilę pragmatyczne myślenie o karierze i otworzyć się na tę szerszą refleksję o naszym miejscu w świecie, o tym jak sobie ten świat układamy oraz z jakim skutkiem. Jesteśmy przestrzenią otwartą na każdego, nie wymagając formalnego członkostwa by uczestniczyć w inicjatywach koła. Nasza działalność koncentruje się na otwartych spotkaniach dyskusyjnych o wcześniej ustalonej tematyce ale organizowaliśmy też seanse filmowe, wykłady gościnne, pisaliśmy teksty do czasopism naukowych, a także udało nam się zorganizować wyjazd do Centrum Pieniądza NBP w Warszawie.</p>
-			<p>Jeżeli zainteresowało Cię nasze koło, zapraszamy na najbliższe spotkanie. Z naszej strony poczęstujemy Cię herbatą, oczekując jednocześnie otwartości na dyskusję w duchu wzajemnego szacunku. Utworzymy Ci również konto na stronie, umożliwiające proponowanie kolejnych tematów oraz większą interakcję z publikowanymi tam treściami. Po więcej informacji na temat naszej społeczności zapraszamy do sekcji "<a href="/o-nas/">O nas</a>" na stronie, a także do naszej grupy na <a href="https://m.me/ch/Abb04z6Dhz7iKNfP/">Messengerze</a> oraz na serwer <a href="https://discord.gg/ychQX2tNx">Discord</a>.</p>
-		</div>
-	</div>
-</div>
+      <div class="main-content">
+        <!-- ===== MAIN CONTENT CARDS ===== -->
+        <section class="main-content-card" id="dzialalnosc" aria-labelledby="previous-event-heading">
+          <h2 class="main-content-preheader" id="previous-event-heading">Poprzednie wydarzenie</h2>
+          <div class="main-content-card-grid">
+            <div class="main-card duotone-box" id="main-card-1" style="--card-bg: var(--brand-economy);">
+              <div class="duotone-bg"></div>
+              <h3 class="main-card-header">Od przybytku głowa boli</h3>
+              <p class="main-card-subheader">Ekonomia nadmiaru. Andrzej Leder.</p>
+              <p class="main-card-date">4 XI 2026</p>
+            </div>
+            <div class="main-card duotone-box" id="main-card-2" style="--card-bg: var(--brand-philosophy);">
+              <div class="duotone-bg"></div>
+              <h3 class="main-card-header">Czy AI może się obrazić?</h3>
+                <p class="main-card-date">28 X 2026</p>
+            </div>
+          </div>
+        </section>
+        <!-- ===== MAIN CONTENT NEXT EVENT ===== -->
+        <section class="main-content-next-event" aria-labelledby="next-event-heading">
+          <h2 class="main-content-preheader" id="next-event-heading">Nadchodzące wydarzenie</h2>
+          <div class="main-content-next-event-box duotone-box" style="--card-bg: var(--brand-sociology);">
+            <div class="duotone-bg"></div>
+            <h3 class="main-content-next-event-header">Najstarszy zawód świata: Czy artyści są nam winni sztukę?</h3>
+            <p class="main-content-next-event-info">25 XI 2026, 18:30 | Sala 319 bud. C</p>
+            <p class="main-content-next-event-description">Kim jesteś, jeśli płacą ci za to, aby zadowalać? Czy możemy wywierać presję na G.R.R. Martinie, żeby pisał nam kolejne książki? Czy możemy oczekiwać, żeby obraz był obiektywnie piękny i prosty do interpretacji? Co z kradzieżą? Czy istnieje etyczne piractwo?</p>
+            <p class="main-content-next-event-description">Na najbliższym spotkaniu porozmawiamy szeroko o najstarszym zawodzie świata... artystach</p>
+          </div>
+        </section>
+        <!-- ===== MAIN CONTENT ABOUT ===== -->
+        <section class="main-content-about" aria-labelledby="about-heading">
+          <h2 class="main-content-preheader" id="about-heading">O nas</h2>
+          <p><strong>Intersophia</strong> to Studenckie Koło Naukowe (SKN) na Uniwersytecie Ekonomicznym w Poznaniu (UEP) poświęcone zagadnieniom z zakresu filozofii i teorii społecznej, pozwalające nam spojrzeć na ekonomię i zarządzanie z zupełnie innej — bardziej krytycznej — perspektywy. Jesteśmy przestrzenią stworzoną przez studentów dla studentów, by wspólnie rozwijać się poza salą wykładową.</p>
+          <p>Nasze koło stanowi tzw. "<a href="https://pl.wikipedia.org/wiki/Trzecie_miejsce">trzecie miejsce</a>", gdzie możesz wziąć oddech, wyłączyć na chwilę pragmatyczne myślenie o karierze i otworzyć się na tę szerszą refleksję o naszym miejscu w świecie, o tym jak sobie ten świat układamy oraz z jakim skutkiem.</p>
+          <p>Jesteśmy przestrzenią otwartą na każdego, nie wymagając formalnego członkostwa by uczestniczyć w inicjatywach koła. Nasza działalność koncentruję się na otwartych spotkaniach dyskusyjnych o wcześniej ustalonej tematyce ale organizowaliśmy też seanse filmowe, wykłady gościnne, pisaliśmy teksty do czasopism naukowych, a także udało nam się zorganizować wyjazd do Centrum Pieniądza NBP w Warszawie.</p>
+          <p>Jeżeli zainteresowało Cię nasze koło, zapraszamy na najbliższe spotkanie. Z naszej strony poczęstujemy Cię herbatą, oczekując jednocześnie otwartości na dyskusję w duchu wzajemnego szacunku.</p>
+          <p>Utworzymy Ci również konto na stronie, umożliwiające proponowanie kolejnych tematów oraz większą interakcję z publikowanymi tam treściami. Po więcej informacji na temat naszej społeczności zapraszamy do sekcji "<a href="/o-nas/">O nas</a>" na stronie, a także do naszej grupy na <a href="https://m.me/ch/Abb04z6Dhz7iKNfP/">Messengerze</a> oraz na serwer <a href="https://discord.gg/ychQX2tNx">Discord</a>.</p>
+        </section>
+      </div>
+    </div>
   </main>
 
   <!-- ===== FOOTER ===== -->
