@@ -365,7 +365,6 @@ header {
 }
 
 .login-icon:hover {
-  color: var(--accent-color-2);
   transform: scale(var(--hover-scale));
 }
 
