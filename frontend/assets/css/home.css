@@ -456,6 +456,7 @@ main {
 
 .main-card-header {
   font-size: var(--font-xl);
+  font-weight: inherit;
   text-transform: uppercase;
   line-height: 1;
 }
@@ -469,6 +470,11 @@ main {
 .main-card-date {
   font-size: var(--font-sm);
   margin-top: var(--content-gap);
+}
+
+.main-card-header + .main-card-date {
+  margin-top: auto;
+  padding-top: var(--content-gap);
 }
 
 /* Next event card */
@@ -499,6 +505,10 @@ main {
 .main-content-next-event-description {
   width: 100%;
   font-size: var(--font-base);
+}
+
+.main-content-next-event-description + .main-content-next-event-description {
+  margin-top: var(--p-margin-top);
 }
 
 /* Main about */
