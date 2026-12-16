@@ -16,7 +16,6 @@
   --black: #000000;
   --grey: #595959;
   --lightgrey: #bfbfbf;
-  --dark-slate: #142a3a;
 
   /* Page / Theme Tokens (dark as default) */
   --accent-color: var(--brand-orange);
@@ -67,9 +66,6 @@
   --header-toggle-width: calc(2 * var(--header-gap));
   --header-toggle-height: var(--header-height);
   --header-toggle-icon: url("../theme-toggle.svg");
-  --header-avatar-size: calc(2 * var(--header-gap));
-  --header-avatar-bg: var(--dark-slate);
-  --header-avatar-color: var(--accent-color);
   --header-burger-size: calc(2.4 * var(--header-gap));
   --header-burger-bar-width: 24px;
   --header-burger-bar-height: 3px;
@@ -126,7 +122,6 @@ body.light-theme {
   --footer-muted-color: var(--grey);
   --card-bg: var(--brand-blue);
   --header-link-color: var(--black);
-  --header-avatar-color: var(--brand-blue);
 }
 
 /* ===== RESET & BASE ===== */
@@ -359,21 +354,18 @@ header {
   transform: translateY(calc(-1 * (var(--header-burger-bar-height) + var(--header-burger-bar-gap)))) rotate(-45deg);
 }
 
-/* Member Avatar */
-.member-avatar {
-  width: var(--header-avatar-size);
-  height: var(--header-avatar-size);
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
+/* Public login control */
+.login-icon {
   display: grid;
   place-items: center;
-  background: var(--header-avatar-bg);
-  color: var(--header-avatar-color);
-  font-weight: 750;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--accent-color);
 }
 
-.member-avatar:hover {
+.login-icon:hover {
+  color: var(--accent-color-2);
   transform: scale(var(--hover-scale));
 }
 
@@ -614,7 +606,6 @@ footer {
 @media (max-width: 720px) {
   .bar {
     gap: var(--header-gap);
-    --header-avatar-size: calc(2.5 * var(--header-gap));
     --header-toggle-width: calc(4 * var(--header-gap));
   }
 
