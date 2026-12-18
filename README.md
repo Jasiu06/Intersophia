@@ -29,3 +29,20 @@ Then visit the URL printed in the terminal (default `http://localhost:3000`).
 ## Deployment
 
 The site is designed to work on GitHub Pages. A published demo lives at <https://otisred.github.io/Intersophia/>.
+
+## Local SonarQube analysis
+
+Run from the repository root with the local SonarQube server available and a
+`SONAR_TOKEN` that can analyze the private project `intersophia-local`.
+Install the application requirements and `coverage` in a Python environment
+before generating the report.
+
+```powershell
+python -m coverage run --branch -m unittest discover
+python -m coverage xml
+$env:SONAR_HOST_URL = 'http://127.0.0.1:9000'
+npx.cmd --yes @sonar/scan
+```
+
+The report covers the Python tests. The scanner also analyzes the first-party
+frontend, excluding the vendored HTML capture library.
