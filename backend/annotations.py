@@ -1,12 +1,13 @@
 """Annotation capture, discussion and GitHub publication."""
 from base64 import b64encode
+from functools import partial
 from hashlib import sha256
 import re
 import secrets
 import struct
 import time
 
-from flask import Blueprint, Response, abort, current_app, request, url_for
+from flask import Blueprint, Response, abort, current_app, make_response, request, url_for
 from itsdangerous import BadData, URLSafeTimedSerializer
 
 from backend.github_annotations import REPO, GitHubPublisher, GitHubRejected, public_text, redact
@@ -177,70 +178,117 @@ def annotation_export(connection, annotation_id):
     request.max_content_length = 64 * 1024
     require_csrf()
     action = request.args["publikacja"]
-    publisher = current_app.extensions.get("annotation_github")
-    proof = None
     if action == "send":
-        try:
-            proof = current_app.extensions["annotation_preview_signer"].loads(request.form.get("proof", ""), max_age=900)
-        except BadData:
-            return {"error": "Podgląd wygasł. Przygotuj go ponownie."}, 400
-    with transaction(connection, write=action == "send"):
-        user = logged_in()
-        if user is None:
-            abort(401)
-        annotation = repository.find_annotation(connection, annotation_id)
-        if annotation is None:
-            abort(404)
-        if user["id"] != annotation["author_id"] and user["role"] != "guardian":
-            abort(403)
-        if is_reviewed_annotation(connection, annotation_id):
-            return {"error": "Tego wątku nie można wyeksportować po anonimizacji."}, 409
-        if not repository.has_replies(connection, annotation_id):
-            return {"error": "Dodaj odpowiedź przed publikacją."}, 409
-        if action == "preview":
-            return export_preview(connection, annotation, user)
-        if action not in {"send", "check"}:
+        return send_export(connection, annotation_id)
+    if action == "check":
+        return check_export(connection, annotation_id)
+    with transaction(connection):
+        annotation, actor = export_context(connection, annotation_id)
+        if action != "preview":
             abort(400)
-        if proof and (proof["annotation_id"] != annotation_id or proof["actor_id"] != user["id"]):
+        return export_preview(connection, annotation, actor)
+
+
+def export_context(connection, annotation_id):
+    actor = logged_in()
+    if actor is None:
+        abort(401)
+    annotation = repository.find_annotation(connection, annotation_id)
+    if annotation is None:
+        abort(404)
+    if actor["id"] != annotation["author_id"] and actor["role"] != "guardian":
+        abort(403)
+    if is_reviewed_annotation(connection, annotation_id):
+        abort(make_response({"error": "Tego wątku nie można wyeksportować po anonimizacji."}, 409))
+    if not repository.has_replies(connection, annotation_id):
+        abort(make_response({"error": "Dodaj odpowiedź przed publikacją."}, 409))
+    return annotation, actor
+
+
+def send_export(connection, annotation_id):
+    try:
+        proof = current_app.extensions["annotation_preview_signer"].loads(request.form.get("proof", ""), max_age=900)
+    except BadData:
+        return {"error": "Podgląd wygasł. Przygotuj go ponownie."}, 400
+
+    with transaction(connection, write=True):
+        _, actor = export_context(connection, annotation_id)
+        if proof["annotation_id"] != annotation_id or proof["actor_id"] != actor["id"]:
             abort(403)
-        if proof and (proof.get("image_mode") not in {"include", "omit"}
-                      or proof["image_mode"] != request.form.get("image_mode", "omit")):
+        if (proof.get("image_mode") not in {"include", "omit"}
+                or proof["image_mode"] != request.form.get("image_mode", "omit")):
             return {"error": "Wariant wycinka zmienił się. Przygotuj podgląd ponownie."}, 409
         row = repository.find_publication(connection, annotation_id)
         if row and row["state"] == AnnotationPublicationState.PUBLISHED:
             return export_status(row)
-        if publisher is None:
-            return {"error": "GitHub App nie jest jeszcze podpięta."}, 503
-        create = action == "send" and (row is None or row["state"] == AnnotationPublicationState.FAILED)
-        if create:
-            image = repository.find_image(connection, annotation_id)["image"] if proof["image_mode"] == "include" else b""
-            if (sha256(image).hexdigest() if image else None) != proof["image_sha256"]:
-                return {"error": "Wycinek zmienił się. Przygotuj podgląd ponownie."}, 409
-            public_key = secrets.token_urlsafe(32)
-            if not image:
-                # The reconciliation marker must not be a valid public image token.
-                public_key = "no-image:" + public_key
-            requested_at = int(time.time())
-            repository.reserve_publication(connection, public_key, requested_at, annotation_id, image)
-        elif row and row["state"] in PENDING_ANNOTATION_PUBLICATION_STATES:
-            public_key, requested_at = row["public_key"], row["requested_at"]
+        publisher = export_publisher()
+        if row and row["state"] != AnnotationPublicationState.FAILED:
+            operation = pending_export_lookup(row, publisher)
+            if operation is None:
+                return export_status(row)
         else:
+            operation = reserve_export(connection, annotation_id, publisher, proof)
+
+    return finish_export(connection, annotation_id, *operation)
+
+
+def reserve_export(connection, annotation_id, publisher, proof):
+    image = repository.find_image(connection, annotation_id)["image"] if proof["image_mode"] == "include" else b""
+    if (sha256(image).hexdigest() if image else None) != proof["image_sha256"]:
+        abort(make_response({"error": "Wycinek zmienił się. Przygotuj podgląd ponownie."}, 409))
+    public_key = secrets.token_urlsafe(32)
+    if not image:
+        # The reconciliation marker must not be a valid public image token.
+        public_key = "no-image:" + public_key
+    repository.reserve_publication(connection, public_key, int(time.time()), annotation_id, image)
+
+    body = proof["body"]
+    if image:
+        origin = current_app.config["PUBLIC_ORIGIN"].rstrip("/")
+        image_url = origin + url_for("panel.index", publiczny_wycinek=public_key)
+        body += f"\n\n![Zatwierdzony wycinek]({image_url})"
+    operation = partial(publisher.create, proof["title"], f"{body}\n\n{publication_marker(public_key)}")
+    return public_key, operation, AnnotationPublicationState.FAILED
+
+
+def check_export(connection, annotation_id):
+    with transaction(connection):
+        export_context(connection, annotation_id)
+        row = repository.find_publication(connection, annotation_id)
+        if row and row["state"] == AnnotationPublicationState.PUBLISHED:
+            return export_status(row)
+        operation = pending_export_lookup(row, export_publisher())
+        if operation is None:
             return export_status(row)
 
-    marker = f"<!-- intersophia-publication:{public_key} -->"
+    return finish_export(connection, annotation_id, *operation)
+
+
+def export_publisher():
+    publisher = current_app.extensions.get("annotation_github")
+    if publisher is None:
+        abort(make_response({"error": "GitHub App nie jest jeszcze podpięta."}, 503))
+    return publisher
+
+
+def publication_marker(public_key):
+    return f"<!-- intersophia-publication:{public_key} -->"
+
+
+def pending_export_lookup(row, publisher):
+    if row and row["state"] in PENDING_ANNOTATION_PUBLICATION_STATES:
+        key = row["public_key"]
+        operation = partial(publisher.find, publication_marker(key), row["requested_at"])
+        return key, operation, AnnotationPublicationState.CHECKING
+    return None
+
+
+def finish_export(connection, annotation_id, public_key, operation, rejected_state):
     try:
-        if create:
-            body = proof["body"]
-            if image:
-                image_url = current_app.config["PUBLIC_ORIGIN"].rstrip("/") + url_for("panel.index", publiczny_wycinek=public_key)
-                body += f"\n\n![Zatwierdzony wycinek]({image_url})"
-            number = publisher.create(proof["title"], f"{body}\n\n{marker}")
-        else:
-            number = publisher.find(marker, requested_at)
+        number = operation()
         state = AnnotationPublicationState.PUBLISHED if number else AnnotationPublicationState.CHECKING
     except GitHubRejected:
-        number = None
-        state = AnnotationPublicationState.FAILED if create else AnnotationPublicationState.CHECKING
+        number, state = None, rejected_state
     except Exception:
         # The issue may have been accepted before the response was lost.
         number, state = None, AnnotationPublicationState.CHECKING
@@ -248,6 +296,7 @@ def annotation_export(connection, annotation_id):
         repository.finish_publication(connection, state, number, annotation_id, public_key)
         row = repository.publication_status(connection, annotation_id)
     return export_status(row)
+
 
 def annotation_discussion(connection, user):
     annotation_id = request.args.get("watek", type=int)
