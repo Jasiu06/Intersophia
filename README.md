@@ -5,7 +5,7 @@ Static FAQ landing page for the Intersophia student society. The project is fram
 ## Project structure
 
 - `frontend/index.html` – base markup for desktop and mobile layouts.
-- `frontend/assets/css/styles.css` – consolidated theme, layout, and animation rules.
+- `frontend/assets/css/legal.css` - stylesheet for the privacy policy and terms.
 - `frontend/assets/js/main.js` – data loading, desktop question switcher, and mobile accordion logic.
 - `frontend/assets/faq-data.json` – FAQ content organised into sections/items.
 
