@@ -1,0 +1,166 @@
+/* ===== DESIGN TOKENS (:ROOT) ===== */
+:root {
+  /* Brand & Category Colors */
+  --brand-orange: #D66C2C;
+  --brand-red: #a0243cff;
+  --brand-blue: #2c96d6;
+  --brand-light-blue: #81c5e4;
+
+  --brand-economy: #1a8040;
+  --brand-sociology: #ffeb65;
+  --brand-politology: #cc2549;
+  --brand-philosophy: #8824a0;
+
+  /* Neutral Colors */
+  --white: #FFFFFF;
+  --black: #000000;
+  --grey: #595959;
+  --lightgrey: #bfbfbf;
+
+  /* Page / Theme Tokens (dark as default) */
+  --accent-color: var(--brand-orange);
+  --accent-color-2: var(--brand-red);
+  --bg: var(--black);
+  --text: var(--white);
+  --text-muted: var(--lightgrey);
+  --footer-muted-color: var(--grey);
+  accent-color: var(--accent-color);
+
+  /* Motion & UI Tokens */
+  --hover-scale: 1.08;
+  --transition-duration: 0.6s;
+  --transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --scrollbar-width: 6px;
+
+  /* Typography Families */
+  --font-header: "Dosis", "Arial Rounded MT Bold", "Varela Round", "Nunito", "Quicksand", "Hiragino Maru Gothic ProN", "Ubuntu", sans-serif;
+  --font-text: "League Spartan", "Futura", "Century Gothic", "Tw Cen MT", "DejaVu Sans", sans-serif;
+
+  /* Typography Scale - Mobile-first with larger base sizes */
+  --font-xs: clamp(11px, 1.0vw, 12px);     /* Przypisy, daty, metryczki */
+  --font-sm: clamp(13px, 1.1vw, 14px);     /* Nawigacja pomocnicza, podpisy */
+  --font-base: clamp(15px, 1.25vw, 16px);  /* Tekst główny (eseje/artykuły) */
+  --font-md: clamp(16px, 1.4vw, 18px);     /* Wyróżnienia, śródtytuły h5 */
+  --font-lg: clamp(18px, 1.6vw, 21px);     /* Nagłówki sekcji / karty (h4) */
+  --font-xl: clamp(21px, 1.9vw, 25px);     /* Tytuły artykułów na listach (h3) */
+  --font-2xl: clamp(26px, 2.4vw, 32px);    /* Główne nagłówki stron (h2) */
+  --font-3xl: clamp(32px, 3.0vw, 40px);    /* Tytuł główny / numer wydania (h1) */
+
+  --line-height-tight: 1.2;
+  --line-height-base: 1.5;
+  --p-margin-top: 0.5em;
+
+  /* Layout Tokens */
+  --page-width: min(1300px, 92vw);
+  --container-width: calc(var(--page-width) - 2 * var(--content-gap));
+
+  /* Header Tokens */
+  --header-height: clamp(80px, 12vw, 150px);
+  --header-gap: clamp(12px, 2vw, 25px);
+  --header-padding-y: var(--header-gap);
+  --header-padding-x: calc(0.5 * var(--header-gap));
+  --header-logo-height: calc(var(--header-height) - 1.5 * var(--header-gap));
+  --header-logo-ratio: 1027 / 257;
+  --header-link-size: var(--font-lg);
+  --header-link-color: var(--accent-color);
+  --header-toggle-width: calc(2 * var(--header-gap));
+  --header-toggle-height: var(--header-height);
+  --header-toggle-icon: url("../theme-toggle.svg");
+  --header-burger-size: calc(2.4 * var(--header-gap));
+  --header-burger-bar-width: 24px;
+  --header-burger-bar-height: 3px;
+  --header-burger-bar-gap: 5px;
+  --header-mobile-menu-bg: var(--bg);
+  --header-mobile-menu-border: var(--accent-color);
+  --header-mobile-menu-padding: var(--content-gap);
+
+  /* Main Content & Cards Tokens */
+  --content-gap: clamp(14px, 2vw, 20px);
+  --main-padding-y: 0px;
+  --main-preheader-gap: calc(0.3 * var(--content-gap));
+  --main-min-height: calc(100vh - var(--header-height) - var(--footer-height) - var(--footer-margin-top) - 2 * var(--main-padding-y));
+
+  --card-image: url('../events-card.jpg');
+  --card-bg: var(--brand-orange);
+  --card-text: var(--white);
+  --card-min-width: 320px;
+  --card-min-height: calc(var(--content-gap) * 12);
+  --card-grid-gap: calc(1.5 * var(--content-gap));
+  --card-shadow-offset: 5px;
+  --card-shadow-opacity: 40%;
+  --card-bg-filter: grayscale(100%) contrast(120%);
+  --card-bg-opacity: 0.45;
+  --event-box-min-height: calc(var(--content-gap) * 8);
+
+  /* About Page Tokens */
+  --about-grid-columns: 2fr 5fr;
+  --about-sidebar-gap: calc(0.5 * var(--content-gap));
+
+  /* Footer Tokens */
+  --footer-margin-top: var(--header-gap);
+  --footer-padding-y: calc(1.5 * var(--content-gap));
+  --footer-padding-x: var(--header-gap);
+  --footer-gap-y: calc(0.25 * var(--content-gap));
+  --footer-gap-x: calc(0.5 * var(--content-gap));
+  --footer-logo-height: clamp(60px, 8vw, 100px);
+  --footer-logo-ratio: 121.796 / 45.844;
+  --footer-social-row-height: clamp(26px, 3vw, 38px);
+  --footer-social-size: clamp(20px, 2.25vw, 28.5px);
+  --footer-social-gap: var(--content-gap);
+  --footer-muted-color: var(--text-muted);
+  --footer-height: calc(var(--footer-logo-height) + var(--footer-social-row-height) + 2 * var(--footer-padding-y) + var(--footer-gap-y));
+}
+
+/* ===== THEME OVERRIDES ===== */
+/* Light theme */
+body.light-theme {
+  --accent-color: var(--brand-blue);
+  --accent-color-2: var(--brand-light-blue);
+  --bg: var(--white);
+  --text: var(--black);
+  --text-muted: var(--grey);
+  --footer-muted-color: var(--grey);
+  --card-bg: var(--brand-blue);
+  --header-link-color: var(--black);
+}
+
+/* ===== RESET & BASE ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  transition-property: background-color, scrollbar-color, border-color, color, fill, stroke, opacity, box-shadow, transform, accent-color;
+  transition-duration: var(--transition-duration);
+  transition-timing-function: var(--transition-easing);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: var(--scrollbar-width);
+    scrollbar-color: var(--accent-color) transparent;
+  }
+  html:has(body.light-theme) {
+    scrollbar-color: var(--brand-blue) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background-image: linear-gradient(180deg, var(--accent-color), var(--accent-color-2));
+}
+
+html:has(body.light-theme)::-webkit-scrollbar-thumb {
+  background-image: linear-gradient(180deg, var(--brand-blue), var(--brand-light-blue));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --transition-duration: 0s; }
+}

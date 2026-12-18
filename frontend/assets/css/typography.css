@@ -1,0 +1,52 @@
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--font-base);
+  background: var(--bg);
+  color: var(--text);
+}
+
+ul {
+  margin-block: 0;
+}
+
+/* ===== LINKS ===== */
+a {
+  display: inline;
+  color: var(--accent-color);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-color-2);
+  text-decoration: underline;
+  text-underline-offset: 1.5px;
+}
+
+/* ===== TYPOGRAPHY SYSTEM ===== */
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+h1 { font-size: var(--font-3xl); }
+h2 { font-size: var(--font-2xl); }
+h3 { font-size: var(--font-xl); }
+h4 { font-size: var(--font-lg); }
+h5 { font-size: var(--font-md); }
+h6 { font-size: var(--font-base); font-weight: 600; }
+
+p {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--font-base);
+  line-height: var(--line-height-base);
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; }

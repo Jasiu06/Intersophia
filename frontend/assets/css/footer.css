@@ -1,0 +1,130 @@
+/* ===== SHARED UTILITIES ===== */
+/* Mask Icon */
+.mask-icon {
+  background-color: var(--text);
+  -webkit-mask: var(--mask-url) no-repeat center / contain;
+  mask: var(--mask-url) no-repeat center / contain;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  max-width: var(--page-width);
+  width: 100%;
+  margin: var(--footer-margin-top) auto 0;
+}
+
+.footer-content {
+  font-family: var(--font-header);
+  display: grid;
+  grid-template:
+    "uep     contact" 1fr
+    "authors socials" auto
+    "documents documents" auto / 1fr 1fr;
+  gap: var(--footer-gap-y) var(--footer-gap-x);
+  padding: var(--footer-padding-y) var(--footer-padding-x);
+}
+
+/* Logo UEP */
+.footer-uep {
+  grid-area: uep;
+  justify-self: start;
+  display: block;
+  height: var(--footer-logo-height);
+  aspect-ratio: var(--footer-logo-ratio);
+  -webkit-mask-position: left center;
+  mask-position: left center;
+}
+
+/* Kontakt */
+.footer-contact {
+  grid-area: contact;
+  font-style: normal;
+}
+
+.footer-heading {
+  font-family: var(--font-header);
+  font-size: var(--font-lg);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: calc(0.5 * var(--content-gap));
+}
+
+.footer-contact ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(0.3 * var(--content-gap));
+}
+
+.footer-contact li {
+  font-size: var(--font-base);
+}
+
+.footer-contact li span {
+  color: var(--footer-muted-color);
+  font-weight: 600;
+}
+
+/* Authors */
+.footer-authors {
+  grid-area: authors;
+  align-self: end;
+  font-size: var(--font-sm);
+  color: var(--footer-muted-color);
+  text-transform: uppercase;
+}
+
+/* Social medias */
+.footer-socials {
+  grid-area: socials;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--footer-social-gap);
+  height: var(--footer-social-row-height);
+}
+
+.footer-socials a {
+  background-color: var(--footer-muted-color);
+  display: block;
+  width: var(--footer-social-size);
+  height: var(--footer-social-size);
+}
+
+.footer-socials a:hover,
+.footer-socials a:focus-visible {
+  background-color: var(--social-color, var(--accent-color));
+  transform: scale(var(--hover-scale));
+}
+
+@media (max-width: 720px) {
+  /* Footer adjustments for mobile */
+  footer {
+    --footer-social-size: clamp(32px, 3.75vw, 47.5px);
+    --footer-logo-height: clamp(80px, 10vw, 125px);
+  }
+
+  .footer-content {
+    gap: calc(0.75 * var(--content-gap));
+    grid-template: "uep" "contact" "socials" "authors" "documents" / 1fr;
+    height: calc(1.5 * var(--footer-social-size));
+  }
+
+  .footer-socials {
+    height: calc(1.6 * var(--footer-social-size));
+  }
+
+  .footer-socials a {
+    width: calc(1.25 * var(--footer-social-size));
+    height: calc(1.25 * var(--footer-social-size));
+  }
+}
+
+.footer-documents {
+  grid-area: documents;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--content-gap);
+  font-size: var(--font-sm);
+}
