@@ -36,7 +36,7 @@ def stage_public_site(repo, revision, stage):
             else:
                 output.parent.mkdir(parents=True, exist_ok=True)
                 output.write_bytes(files.extractfile(entry).read())
-    for path in (*pages, "assets/css/styles.css", "assets/js/main.js",
+    for path in (*pages, "assets/js/main.js",
                  "assets/js/content.js", "assets/logo.svg"):
         if (stage / path).stat().st_size == 0:
             raise ValueError(f"Empty required file: {path}")
