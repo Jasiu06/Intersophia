@@ -111,7 +111,7 @@ async function start() {
   let capturedElement;
   let selectedEntry;
   let listTrigger;
-  let directTrigger;
+  let directEntryId = null;
   let captureAttempt = 0;
   let threadAttempt = 0;
   let threadWriting = false;
@@ -127,7 +127,7 @@ async function start() {
       ? draftDiscussionPosition(capturedRegion, capturedElement)
       : savedDiscussionPosition(selectedEntry);
     const visible = Boolean(modal.open && rect);
-    const direct = modal === library && Boolean(directTrigger);
+    const direct = modal === library && directEntryId !== null;
     renderContext(modal, kind, visible ? rect : null, direct);
     positionDiscussion(modal, visible ? rect : null, direct);
   }
@@ -159,8 +159,14 @@ async function start() {
     }
   }
 
+  function activeMarker() {
+    return directEntryId === null ? null : markers.querySelector(`[data-entry-id="${directEntryId}"]`);
+  }
+
   function placeDirectThread() {
-    const marker = directTrigger.getBoundingClientRect();
+    const button = activeMarker();
+    if (!button || button.hidden || !button.getClientRects().length) return;
+    const marker = button.getBoundingClientRect();
     const { left, top } = directThreadPosition(marker, library.getBoundingClientRect().width, library.offsetHeight);
     library.style.setProperty('--thread-left', `${left}px`);
     library.style.setProperty('--thread-top', `${top}px`);
@@ -170,7 +176,7 @@ async function start() {
     publication.reset();
     selectedEntry = entry;
     listTrigger = direct ? null : trigger;
-    directTrigger = direct ? trigger : null;
+    directEntryId = direct ? entry.id : null;
     library.toggleAttribute('data-direct', direct);
     libraryTitle.textContent = direct ? 'Rozmowa o adnotacji' : 'Adnotacja';
     libraryTitle.classList.toggle('annotations-sr-only', direct);
@@ -231,7 +237,7 @@ async function start() {
     replyForm.hidden = thread.closed;
     closeThread.hidden = !thread.can_close;
     publication.show(selectedEntry, thread);
-    if (directTrigger) placeDirectThread();
+    if (directEntryId !== null) placeDirectThread();
   }
 
   async function loadDiscussion(id) {
@@ -302,7 +308,7 @@ async function start() {
 
   function showList() {
     selectedEntry = null;
-    directTrigger = null;
+    directEntryId = null;
     threadAttempt++;
     publication.reset();
     library.removeAttribute('data-direct');
@@ -337,6 +343,7 @@ async function start() {
         button.style.left = `${position.x}px`;
         button.style.top = `${position.y}px`;
       }
+      if (library.open && directEntryId !== null) placeDirectThread();
     });
   }
 
@@ -355,6 +362,7 @@ async function start() {
       const pin = document.createElement('button');
       pin.type = 'button';
       pin.hidden = true;
+      pin.dataset.entryId = entry.id;
       pin.dataset.target = entry.target;
       pin.dataset.createdAt = entry.created_at;
       pin.dataset.view = entry.view;
@@ -486,7 +494,7 @@ async function start() {
 
   toggle.addEventListener('click', () => {
     const active = !isActive();
-    if (!active && directTrigger) library.close();
+    if (!active && directEntryId !== null) library.close();
     document.body.classList.toggle('annotations-mode', active);
     toggle.textContent = active ? 'Wyjdź' : 'Adnotacje';
     add.hidden = !active;
@@ -495,7 +503,7 @@ async function start() {
   });
   add.addEventListener('click', () => {
     if (!regionInput.hidden) return stopPicking();
-    if (directTrigger) library.close();
+    if (directEntryId !== null) library.close();
     regionInput.hidden = false;
     markers.hidden = filterBar.hidden = listButton.hidden = true;
     add.textContent = 'Wróć do odczytu';
@@ -568,7 +576,7 @@ async function start() {
   closeThread.addEventListener('click', () => updateDiscussion('close'));
   library.addEventListener('close', () => {
     if (library.open) return;
-    const previousMarker = directTrigger;
+    const previousMarker = activeMarker();
     showList();
     listTrigger = null;
     if (isActive() && regionInput.hidden && previousMarker?.isConnected
@@ -642,12 +650,12 @@ async function start() {
     event.stopPropagation();
   });
   window.addEventListener('click', event => {
-    if (isPageEvent(event) && directTrigger) library.close();
+    if (isPageEvent(event) && directEntryId !== null) library.close();
     blockPageAction(event);
   }, true);
   window.addEventListener('keydown', event => {
     if (!isActive()) return;
-    if (event.key === 'Escape' && directTrigger) {
+    if (event.key === 'Escape' && directEntryId !== null) {
       event.preventDefault();
       library.close();
       return;
