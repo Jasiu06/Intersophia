@@ -257,11 +257,12 @@ async function start() {
     if (threadWriting || !selectedEntry) return;
     const { id } = selectedEntry;
     const attempt = threadAttempt;
+    const submittedInput = action === 'reply' ? replyInput.value : null;
     const form = new FormData();
     form.set('csrf', session.csrf);
     form.set('action', action);
-    if (action === 'reply') {
-      const text = replyInput.value.trim();
+    if (submittedInput !== null) {
+      const text = submittedInput.trim();
       if (!text) {
         threadStatus.textContent = 'Wpisz odpowiedź.';
         replyInput.focus();
@@ -286,7 +287,7 @@ async function start() {
         return;
       }
       if (attempt !== threadAttempt || selectedEntry?.id !== id) return;
-      replyInput.value = '';
+      if (replyInput.value === submittedInput) replyInput.value = '';
       replyDraft = null;
       renderDiscussion(thread);
     } catch {
