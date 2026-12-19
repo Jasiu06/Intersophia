@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formatMarkdown } from '../../frontend/assets/js/components/faq/format-answer.js';
+import { formatMarkdown as cachedEntrypointFormatter } from '../../frontend/assets/js/components/faq/accordion.js';
+
+test('preserves the formatter export for cached FAQ entrypoints', () => {
+  assert.equal(cachedEntrypointFormatter, formatMarkdown);
+});
 
 test('formats paragraphs, bold text, and links', () => {
   const html = formatMarkdown(['Pierwsze **zdanie**.', 'To [odnośnik](https://example.org).', '', 'Drugi akapit.']);

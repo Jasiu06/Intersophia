@@ -1,5 +1,8 @@
 import { formatMarkdown } from './format-answer.js';
 
+// Cached FAQ entrypoints can still import the formatter from this module.
+export { formatMarkdown };
+
 export function createAccordionItem(entry) {
   const wrapper = document.createElement('div');
   wrapper.className = 'acc-item';
