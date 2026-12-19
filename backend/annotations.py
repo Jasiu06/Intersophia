@@ -10,6 +10,7 @@ import time
 from flask import Blueprint, Response, abort, current_app, make_response, request, url_for
 from itsdangerous import BadData, URLSafeTimedSerializer
 
+from backend.annotation_targets import PANEL_ANNOTATION_TARGETS, annotation_region_path
 from backend.github_annotations import REPO, GitHubPublisher, GitHubRejected, public_text, redact
 from backend.member_session import TOKEN, csrf_token, logged_in, require_csrf
 from database import annotations as repository
@@ -20,75 +21,7 @@ from database.statuses import AnnotationPublicationState, PENDING_ANNOTATION_PUB
 blueprint = Blueprint("annotations", __name__)
 
 ANNOTATION_IMAGE_LIMIT = 512 * 1024
-ANNOTATION_KEY = re.compile(r"[a-z0-9-]{1,100}")
 ANNOTATION_DRAFT = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
-ANNOTATION_RECT_COORDINATES = r"([0-9]{1,5}),([0-9]{1,5}),([0-9]{1,5}),([0-9]{1,5})"
-ANNOTATION_SPACE = re.compile(r"space\|(?:main|header|page)\|" + ANNOTATION_RECT_COORDINATES)
-ANNOTATION_REGION_RECT = re.compile(r"@(?:desktop|mobile)/(?:main|header|page)/" + ANNOTATION_RECT_COORDINATES)
-FAQ_PAGE_TARGETS = {"page-facebook", "page-messenger", "page-instagram", "page-onenote",
-                    "page-discord", "page-login", "page-footer"}
-PANEL_HEADER_TARGETS = {"panel-home", "panel-logout"}
-PANEL_MEMBER_TARGETS = {"member-panel", "member-nav", "member-nav-invites", "member-nav-topics",
-                        "member-nav-access", "member-nav-members", "member-nav-profile"}
-PANEL_ANNOTATION_TARGETS = {
-    "panel:welcome": {"welcome-title", "community-rules", "welcome-acknowledge"},
-    "panel:invites": {"member-panel", "member-nav", "invite-title", "invite-email-label",
-                      "invite-create", "invitation-list", "invitation-filter", "member-nav-invites",
-                      "member-nav-access", "invite-status-label", "invite-filter-submit"},
-    "panel:access": {"member-panel", "member-nav", "access-title", "member-filter",
-                     "member-nav-invites", "member-nav-access", "member-filter-active", "member-filter-removed"},
-    "panel:topics": {"member-panel", "member-nav", "member-nav-invites", "member-nav-access",
-                     "topics-title", "topic-title-label", "topic-description-label", "topic-create", "topic-list"},
-    "panel:members": {"members-title", "invite-title", "invite-email-label", "invite-create",
-                      "invitation-list", "invitation-filter", "invite-status-label", "invite-filter-submit",
-                      "member-filter", "member-filter-active", "member-filter-removed"},
-    "panel:profile": {"member-profile-back"},
-    "panel:profile-edit": {"my-profile-title", "profile-save"},
-}
-PANEL_ANNOTATION_PATHS = {
-    "panel:access": "/panel?widok=dostep", "panel:topics": "/panel?widok=tematy",
-    "panel:members": "/panel?widok=czlonkowie", "panel:profile": "/panel?widok=profil",
-    "panel:profile-edit": "/panel?widok=moj-profil",
-}
-def annotation_path(view, target):
-    if view in PANEL_ANNOTATION_TARGETS:
-        if target in PANEL_HEADER_TARGETS or target in PANEL_ANNOTATION_TARGETS[view] or (
-            view != "panel:welcome" and target in PANEL_MEMBER_TARGETS
-        ):
-            return PANEL_ANNOTATION_PATHS.get(view, "/panel")
-        return None
-    if view.startswith("faq:") and ANNOTATION_KEY.fullmatch(question := view[4:]):
-        if question == "home" and target in FAQ_PAGE_TARGETS:
-            return "/"
-        if target in {"brand", "resources", "section-heading", f"faq:{question}:question", f"faq:{question}:answer"}:
-            return "/" if question == "home" else f"/#{question}"
-    return None
-
-
-def valid_annotation_rectangle(match):
-    if not match:
-        return False
-    left, top, right, bottom = map(int, match.groups())
-    return 0 <= left < right <= 10000 and 0 <= top < bottom <= 10000
-
-
-def annotation_region_path(view, target):
-    path = annotation_path(view, "brand" if view.startswith("faq:") else "panel-home")
-    if target.startswith("space|"):
-        return path if valid_annotation_rectangle(ANNOTATION_SPACE.fullmatch(target)) else None
-    if not target.startswith("region|"):
-        return annotation_path(view, target)
-    parts = target[7:].split("|")
-    if parts[0].startswith("@") and not valid_annotation_rectangle(ANNOTATION_REGION_RECT.fullmatch(parts.pop(0))):
-        return None
-    if not 1 <= len(parts) <= 24 or len(set(parts)) != len(parts):
-        return None
-    for part in parts:
-        anchor_view, _, anchor_target = part.partition("/")
-        same_scope = (anchor_view.startswith("faq:") if view.startswith("faq:") else anchor_view == view)
-        if not same_scope or not annotation_path(anchor_view, anchor_target):
-            return None
-    return path
 
 
 def valid_annotation_image(image):
@@ -316,24 +249,33 @@ def annotation_discussion(connection, user):
             abort(404)
         can_manage = actor["id"] == annotation["author_id"] or actor["role"] == "guardian"
         if writing:
-            action = request.form.get("action")
-            if action == "close":
-                if not can_manage:
-                    abort(403)
-                repository.close_discussion(connection, annotation_id, actor["id"], int(time.time()))
-            elif action == "reply":
-                comment = request.form.get("comment", "").strip()
-                draft = request.form.get("draft", "")
-                if not 0 < len(comment) <= 3000 or not ANNOTATION_DRAFT.fullmatch(draft):
-                    abort(400)
-                identifiers = (annotation_id, actor["id"], draft)
-                if not repository.has_reply(connection, identifiers):
-                    if repository.is_closed(connection, annotation_id):
-                        return {"error": "Dyskusja jest zamknięta."}, 409
-                    repository.insert_reply(connection, identifiers, comment, int(time.time()))
-            else:
-                abort(400)
+            error = write_discussion(connection, annotation_id, actor["id"], can_manage)
+            if error is not None:
+                return error
         return discussion_state(connection, annotation_id, can_manage)
+
+
+def write_discussion(connection, annotation_id, actor_id, can_manage):
+    action = request.form.get("action")
+    if action == "close":
+        if not can_manage:
+            abort(403)
+        repository.close_discussion(connection, annotation_id, actor_id, int(time.time()))
+        return None
+    if action != "reply":
+        abort(400)
+    comment = request.form.get("comment", "").strip()
+    draft = request.form.get("draft", "")
+    if not 0 < len(comment) <= 3000 or not ANNOTATION_DRAFT.fullmatch(draft):
+        abort(400)
+    identifiers = (annotation_id, actor_id, draft)
+    if repository.has_reply(connection, identifiers):
+        return None
+    if repository.is_closed(connection, annotation_id):
+        return {"error": "Dyskusja jest zamknięta."}, 409
+    repository.insert_reply(connection, identifiers, comment, int(time.time()))
+    return None
+
 
 @blueprint.endpoint("annotations.panel")
 def annotations(user):
@@ -343,42 +285,52 @@ def annotations(user):
     if "watek" in request.args:
         return annotation_discussion(connection, user)
     if request.method == "POST":
-        request.max_content_length = ANNOTATION_IMAGE_LIMIT + 24 * 1024
-        require_csrf()
-        view = request.form.get("view", "")
-        target = request.form.get("target", "")
-        path = annotation_region_path(view, target) if len(target) <= 4096 else None
-        comment = request.form.get("comment", "").strip()
-        draft = request.form.get("draft", "")
-        uploaded = request.files.get("image")
-        image = uploaded.read(ANNOTATION_IMAGE_LIMIT + 1) if uploaded else b""
-        if not path or not 0 < len(comment) <= 3000 or not ANNOTATION_DRAFT.fullmatch(draft):
-            abort(400)
-        if not valid_annotation_image(image):
-            abort(400)
-        if view == "panel:access" and user["role"] != "guardian":
-            abort(403)
-        with transaction(connection, write=True):
-            actor = logged_in()
-            if actor is None:
-                abort(401)
-            if view == "panel:access" and actor["role"] != "guardian":
-                abort(403)
-            repository.insert_annotation(
-                connection, actor["id"], draft, view, target, path, comment, image, int(time.time()),
-            )
-            annotation_id = repository.find_by_draft(connection, actor["id"], draft)["id"]
-        return {"id": annotation_id}, 201
-
+        return save_annotation(connection, user)
     if "obraz" in request.args:
-        image_id = request.args.get("obraz", type=int)
-        if not image_id or not 0 < image_id <= 2**63 - 1:
-            abort(404)
-        row = repository.find_image(connection, image_id)
-        if row is None:
-            abort(404)
-        return Response(row["image"], mimetype="image/png")
+        return read_annotation_image(connection)
+    return list_annotations(connection, user)
 
+
+def save_annotation(connection, user):
+    request.max_content_length = ANNOTATION_IMAGE_LIMIT + 24 * 1024
+    require_csrf()
+    view = request.form.get("view", "")
+    target = request.form.get("target", "")
+    path = annotation_region_path(view, target) if len(target) <= 4096 else None
+    comment = request.form.get("comment", "").strip()
+    draft = request.form.get("draft", "")
+    uploaded = request.files.get("image")
+    image = uploaded.read(ANNOTATION_IMAGE_LIMIT + 1) if uploaded else b""
+    if not path or not 0 < len(comment) <= 3000 or not ANNOTATION_DRAFT.fullmatch(draft):
+        abort(400)
+    if not valid_annotation_image(image):
+        abort(400)
+    if view == "panel:access" and user["role"] != "guardian":
+        abort(403)
+    with transaction(connection, write=True):
+        actor = logged_in()
+        if actor is None:
+            abort(401)
+        if view == "panel:access" and actor["role"] != "guardian":
+            abort(403)
+        repository.insert_annotation(
+            connection, actor["id"], draft, view, target, path, comment, image, int(time.time()),
+        )
+        annotation_id = repository.find_by_draft(connection, actor["id"], draft)["id"]
+    return {"id": annotation_id}, 201
+
+
+def read_annotation_image(connection):
+    image_id = request.args.get("obraz", type=int)
+    if not image_id or not 0 < image_id <= 2**63 - 1:
+        abort(404)
+    row = repository.find_image(connection, image_id)
+    if row is None:
+        abort(404)
+    return Response(row["image"], mimetype="image/png")
+
+
+def list_annotations(connection, user):
     scope = request.args.get("zakres", "")
     if scope not in {"faq", *PANEL_ANNOTATION_TARGETS}:
         abort(400)
@@ -387,7 +339,6 @@ def annotations(user):
     entries = repository.list_open(connection, user["id"], scope, legacy_invites, legacy_access,
                                    request.args.get("filtr") == "moje")
     return {"items": [dict(row) for row in entries]}
-
 
 @blueprint.endpoint("annotations.session")
 def annotation_session(user):
