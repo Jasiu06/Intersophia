@@ -1,6 +1,7 @@
 import {
-  createAccordionItem, createStaticAccordionBlock, formatMarkdown, setPanelAccessibilityState,
-} from './components/faq/accordion.js';
+  createAccordionItem, createStaticAccordionBlock, setPanelAccessibilityState,
+} from './components/faq/accordion.js?v=answer-format';
+import { formatMarkdown } from './components/faq/format-answer.js';
 
 /**
  * @fileoverview Intersophia FAQ Application
