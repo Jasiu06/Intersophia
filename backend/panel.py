@@ -21,19 +21,31 @@ INVITATION_LABELS = {
 
 @blueprint.route("/panel", methods=["GET", "POST"])
 def index():
-    if request.method == "GET" and "publiczny_wycinek" in request.args:
-        return current_app.view_functions["annotations.public_image"](request.args["publiczny_wycinek"])
-    if request.method in {"GET", "HEAD"} and request.args.get("widok") == "publiczni-wspoladministratorzy":
-        return {"administrators": repository.list_privacy_administrators(db())}
+    panel_view = request.args.get("widok")
+    public_response = public_panel_read(panel_view)
+    if public_response is not None:
+        return public_response
+
     user = logged_in()
-    if request.args.get("widok") == "adnotacje":
+    if panel_view == "adnotacje":
         return current_app.view_functions["annotations.panel"](user)
-    if request.method == "GET" and request.args.get("widok") == "sesja-adnotacji":
+    if request.method == "GET" and panel_view == "sesja-adnotacji":
         return current_app.view_functions["annotations.session"](user)
     if user is None:
         return redirect(url_for("accounts.login"), code=303)
+    return member_panel(user, panel_view)
+
+
+def public_panel_read(panel_view):
+    if request.method == "GET" and "publiczny_wycinek" in request.args:
+        return current_app.view_functions["annotations.public_image"](request.args["publiczny_wycinek"])
+    if request.method in {"GET", "HEAD"} and panel_view == "publiczni-wspoladministratorzy":
+        return {"administrators": repository.list_privacy_administrators(db())}
+    return None
+
+
+def member_panel(user, panel_view):
     connection = db()
-    panel_view = request.args.get("widok")
     access_view = panel_view == "dostep"
     if access_view and user["role"] != "guardian":
         abort(403)
@@ -68,6 +80,10 @@ def index():
                                     czlonkowie="usunieci" if removed_view else None), code=303)
         return view()
 
+    return write_member_panel(connection, user, acknowledged, invitation_status, view)
+
+
+def write_member_panel(connection, user, acknowledged, invitation_status, view):
     require_csrf()
     action = request.form.get("action")
     if action == "revoke-invitation":
@@ -79,13 +95,21 @@ def index():
             abort(403)
         return manage_access(connection, action)
     if action == "welcome":
-        with transaction(connection, write=True):
-            if logged_in() is None:
-                return redirect(url_for("accounts.login"), code=303)
-            repository.acknowledge_welcome(connection, user["id"])
-        return redirect(url_for("panel.index"), code=303)
+        return acknowledge_welcome(connection, user["id"])
     if action not in {"invite", "reissue-invitation"} or not acknowledged:
         abort(400)
+    return write_invitation(connection, user, action, view)
+
+
+def acknowledge_welcome(connection, user_id):
+    with transaction(connection, write=True):
+        if logged_in() is None:
+            return redirect(url_for("accounts.login"), code=303)
+        repository.acknowledge_welcome(connection, user_id)
+    return redirect(url_for("panel.index"), code=303)
+
+
+def write_invitation(connection, user, action, view):
     email = ""
     if action == "invite":
         email = gmail(request.form.get("email"))

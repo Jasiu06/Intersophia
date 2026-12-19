@@ -7,6 +7,38 @@ from tests.membership_support import MembershipTestCase
 
 
 class RoutingTests(MembershipTestCase):
+    def test_public_read_precedence_and_guest_routes(self):
+        privacy = "/panel?widok=publiczni-wspoladministratorzy"
+        combined = privacy + "&publiczny_wycinek=invalid"
+        self.assertEqual(self.response(combined).status_code, 404)
+        head = self.client.head(combined, base_url=self.base)
+        self.assertEqual((head.status_code, head.mimetype, head.data), (200, "application/json", b""))
+        post = self.client.post(privacy, base_url=self.base)
+        self.assertEqual((post.status_code, post.location), (303, "/logowanie"))
+        for view in ("adnotacje", "sesja-adnotacji"):
+            with self.subTest(view=view):
+                self.assertEqual(self.response(f"/panel?widok={view}").status_code, 401)
+        private = self.response("/panel?widok=tematy")
+        self.assertEqual((private.status_code, private.location), (303, "/logowanie"))
+
+    def test_member_view_selection_preserves_welcome_and_legacy_access(self):
+        self.response(self.invite())
+        self.assertEqual(self.callback().location, "/panel")
+        for view in ("tematy", "profil", "moj-profil"):
+            with self.subTest(view=view):
+                response = self.response(f"/panel?widok={view}")
+                self.assertEqual((response.status_code, response.location), (303, "/panel"))
+        legacy = "/panel?widok=dostep&czlonkowie=usunieci"
+        self.assertEqual(self.response(legacy).status_code, 403)
+        self.assertEqual(self.bootstrap(self.claims["email"]).exit_code, 0)
+        self.assertEqual(self.response(legacy).status_code, 200)
+        self.assertEqual(self.client.post("/panel", base_url=self.base, data={
+            "action": "welcome", "csrf": self.csrf("/panel"),
+        }).status_code, 303)
+        response = self.response(legacy)
+        self.assertEqual((response.status_code, response.location),
+                         (303, "/panel?widok=czlonkowie&czlonkowie=usunieci"))
+
     def test_public_privacy_list_contains_only_active_administrators(self):
         with self.app.app_context():
             connection = db()
