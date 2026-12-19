@@ -61,13 +61,22 @@ def _validate_review(connection, threads, review, account):
     # Google subjects are long numeric identifiers. Short synthetic subjects are excluded from this text check.
     if len(account["google_sub"]) >= 8:
         identifiers.append(account["google_sub"].casefold())
-    for topic_id, item in review["topics"].items():
+    _validate_reviewed_topics(connection, review["topics"], identifiers)
+    _validate_reviewed_annotations(connection, review["annotations"], identifiers)
+    return _confirm_reviewed_issues(connection, threads, review["reviewed_public_issues"])
+
+
+def _validate_reviewed_topics(connection, topics, identifiers):
+    for topic_id, item in topics.items():
         if connection.execute("SELECT id FROM meeting_topics WHERE id=?", (topic_id,)).fetchone() is None:
             raise ClosureError("A reviewed topic does not exist.")
         if item is not None:
             item["title"] = _validate_text(item["title"], 120, identifiers)
             item["description"] = _validate_text(item["description"], 1200, identifiers)
-    for thread_id, item in review["annotations"].items():
+
+
+def _validate_reviewed_annotations(connection, annotations, identifiers):
+    for thread_id, item in annotations.items():
         if connection.execute("SELECT id FROM annotations WHERE id=?", (thread_id,)).fetchone() is None:
             raise ClosureError("A reviewed annotation does not exist.")
         if item is not None:
@@ -80,6 +89,8 @@ def _validate_review(connection, threads, review, account):
                     raise ClosureError("A reviewed reply does not belong to its annotation.")
                 item["replies"][reply_id] = _validate_text(text, 1200, identifiers)
 
+
+def _confirm_reviewed_issues(connection, threads, reviewed_issues):
     reported = set()
     for thread_id in threads:
         published = connection.execute(
@@ -91,7 +102,7 @@ def _validate_review(connection, threads, review, account):
             raise ClosureError("Resolve the pending GitHub export before closing the account.")
         if published["issue_number"] is not None:
             reported.add(published["issue_number"])
-    if reported != review["reviewed_public_issues"]:
+    if reported != reviewed_issues:
         raise ClosureError("Review the matching GitHub issues first and confirm only these numbers: "
                            + ", ".join(map(str, sorted(reported))))
     return reported
