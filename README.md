@@ -30,6 +30,21 @@ Then visit the URL printed in the terminal (default `http://localhost:3000`).
 
 The site is designed to work on GitHub Pages. A published demo lives at <https://otisred.github.io/Intersophia/>.
 
+## PostgreSQL integration test
+
+Start a disposable local PostgreSQL instance with a database named
+`intersophia_test`. The test role needs permission to create a schema in that
+database. Set `INTERSOPHIA_TEST_POSTGRES_DSN` and run the test from the repository root.
+
+```powershell
+$env:INTERSOPHIA_TEST_POSTGRES_DSN = 'host=127.0.0.1 port=55432 dbname=intersophia_test user=postgres sslmode=disable'
+python -m unittest -v tests.test_postgres_annotation_export
+```
+
+The test uses a fresh schema, runs the PostgreSQL migrations, and removes the
+schema at the end. It skips without the test DSN. It uses a GitHub publisher
+stub, so it does not create external issues.
+
 ## Local SonarQube analysis
 
 Run from the repository root with the local SonarQube server available and a
