@@ -72,5 +72,3 @@ def annotation_region_path(view, target):
         if not same_scope or not annotation_path(anchor_view, anchor_target):
             return None
     return path
-
-
