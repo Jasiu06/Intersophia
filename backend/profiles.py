@@ -18,10 +18,6 @@ PROFILE_LIMITS = {"name": MEMBER_NAME_LIMIT, "study": 120, "interests": 300, "bi
 def member_profiles_panel(connection, user, panel_view):
     reading = request.method in {"GET", "HEAD"}
 
-    def render(status=200, **details):
-        return render_template("member.html", member_profile_view=panel_view, user=user, role_labels=ROLE_LABELS,
-                               csrf=csrf_token(), **details), status
-
     editing = panel_view == "moj-profil"
     if editing and "czlonek" in request.args:
         abort(400)
@@ -32,21 +28,30 @@ def member_profiles_panel(connection, user, panel_view):
     if profile is None:
         abort(404)
     if reading and not editing and request.args.get("zdjecie") == "1":
-        photo = repository.find_photo(connection, member_id)
-        if photo is None:
-            abort(404)
-        return send_file(BytesIO(photo["photo"]), mimetype="image/jpeg", conditional=False)
+        return read_profile_photo(connection, member_id)
 
     def profile_page(status=200, error=None, values=None):
-        return render(status, profile=profile, profile_email=profile["email"], profile_error=error,
-                      profile_values=values if values is not None else profile, profile_limits=PROFILE_LIMITS,
-                      profile_file_limit=TOPIC_FILE_LIMIT_MB)
+        return render_template("member.html", member_profile_view=panel_view, user=user, role_labels=ROLE_LABELS,
+                               csrf=csrf_token(), profile=profile, profile_email=profile["email"], profile_error=error,
+                               profile_values=values if values is not None else profile, profile_limits=PROFILE_LIMITS,
+                               profile_file_limit=TOPIC_FILE_LIMIT_MB), status
 
     if reading:
         return profile_page()
     if not editing:
         abort(405)
 
+    return save_profile(connection, profile, profile_page)
+
+
+def read_profile_photo(connection, member_id):
+    photo = repository.find_photo(connection, member_id)
+    if photo is None:
+        abort(404)
+    return send_file(BytesIO(photo["photo"]), mimetype="image/jpeg", conditional=False)
+
+
+def save_profile(connection, profile, profile_page):
     request.max_content_length = TOPIC_FILE_LIMIT + 64 * 1024
     require_csrf()
     if request.form.get("action") != "save-profile":

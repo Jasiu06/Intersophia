@@ -241,6 +241,27 @@ async function start() {
     if (directEntryId !== null) placeDirectThread();
   }
 
+  function isCurrentThread(id, attempt) {
+    return attempt === threadAttempt && selectedEntry?.id === id;
+  }
+
+  function discussionForm(action, submittedInput) {
+    const form = new FormData();
+    form.set('csrf', session.csrf);
+    form.set('action', action);
+    if (submittedInput === null) return form;
+    const text = submittedInput.trim();
+    if (!text) {
+      threadStatus.textContent = 'Wpisz odpowiedź.';
+      replyInput.focus();
+      return null;
+    }
+    if (replyDraft?.text !== text) replyDraft = { text, id: crypto.randomUUID() };
+    form.set('comment', text);
+    form.set('draft', replyDraft.id);
+    return form;
+  }
+
   async function loadDiscussion(id) {
     const attempt = ++threadAttempt;
     threadStatus.textContent = 'Wczytuję dyskusję…';
@@ -252,9 +273,9 @@ async function start() {
       if (!response.ok) throw new Error('Could not load the discussion');
       const thread = await response.json();
       if (thread.closed) hideClosedThread(id);
-      else if (attempt === threadAttempt && selectedEntry?.id === id) renderDiscussion(thread);
+      else if (isCurrentThread(id, attempt)) renderDiscussion(thread);
     } catch {
-      if (attempt === threadAttempt && selectedEntry?.id === id) {
+      if (isCurrentThread(id, attempt)) {
         threadStatus.textContent = 'Nie udało się wczytać dyskusji. Otwórz uwagę ponownie.';
       }
     }
@@ -265,26 +286,14 @@ async function start() {
     const { id } = selectedEntry;
     const attempt = threadAttempt;
     const submittedInput = action === 'reply' ? replyInput.value : null;
-    const form = new FormData();
-    form.set('csrf', session.csrf);
-    form.set('action', action);
-    if (submittedInput !== null) {
-      const text = submittedInput.trim();
-      if (!text) {
-        threadStatus.textContent = 'Wpisz odpowiedź.';
-        replyInput.focus();
-        return;
-      }
-      if (replyDraft?.text !== text) replyDraft = { text, id: crypto.randomUUID() };
-      form.set('comment', text);
-      form.set('draft', replyDraft.id);
-    }
+    const form = discussionForm(action, submittedInput);
+    if (!form) return;
     threadWriting = true;
     replySubmit.disabled = closeThread.disabled = true;
     try {
       const response = await fetch(threadUrl(id), { method: 'POST', body: form });
       if (response.status === 409) {
-        if (attempt === threadAttempt && selectedEntry?.id === id) await loadDiscussion(id);
+        if (isCurrentThread(id, attempt)) await loadDiscussion(id);
         return;
       }
       if (!response.ok) throw new Error('Could not update the discussion');
@@ -293,12 +302,12 @@ async function start() {
         hideClosedThread(id);
         return;
       }
-      if (attempt !== threadAttempt || selectedEntry?.id !== id) return;
+      if (!isCurrentThread(id, attempt)) return;
       if (replyInput.value === submittedInput) replyInput.value = '';
       replyDraft = null;
       renderDiscussion(thread);
     } catch {
-      if (attempt === threadAttempt && selectedEntry?.id === id) {
+      if (isCurrentThread(id, attempt)) {
         threadStatus.textContent = 'Nie udało się zapisać zmiany. Spróbuj ponownie.';
       }
     } finally {
@@ -666,16 +675,23 @@ async function start() {
       if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
     }
     if (event.key === 'Tab' && !dialog.open && !library.open) {
-      const controls = [...ui.querySelectorAll('.annotations-toolbar :is(button, select), .annotations-markers button')]
-        .filter(button => button.getClientRects().length);
-      const current = controls.indexOf(document.activeElement);
-      const delta = event.shiftKey ? -1 : 1;
-      const start = current < 0 ? (event.shiftKey ? 0 : -1) : current;
-      event.preventDefault();
-      controls[(start + delta + controls.length) % controls.length]?.focus({ preventScroll: true });
+      cycleAnnotationFocus(event);
       return;
     }
-    if (regionInput.hidden) return;
+    if (!regionInput.hidden) handlePickingKey(event);
+  }, true);
+
+  function cycleAnnotationFocus(event) {
+    const controls = [...ui.querySelectorAll('.annotations-toolbar :is(button, select), .annotations-markers button')]
+      .filter(button => button.getClientRects().length);
+    const current = controls.indexOf(document.activeElement);
+    const delta = event.shiftKey ? -1 : 1;
+    const start = current < 0 ? (event.shiftKey ? 0 : -1) : current;
+    event.preventDefault();
+    controls[(start + delta + controls.length) % controls.length]?.focus({ preventScroll: true });
+  }
+
+  function handlePickingKey(event) {
     if (event.key === 'Escape') {
       event.preventDefault();
       stopPicking();
@@ -697,7 +713,8 @@ async function start() {
       : (previous + delta + targets.length) % targets.length];
     next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     highlight(next);
-  }, true);
+  }
+
   function updatePositions() {
     if (dialog.open || library.open) {
       contextFrame ??= requestAnimationFrame(() => {
