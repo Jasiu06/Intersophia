@@ -75,12 +75,15 @@ def member_panel(user, panel_view):
                                show_invitation_issuers=invitations.can_manage_all(user)), status
 
     if request.method in {"GET", "HEAD"}:
-        if access_view and acknowledged:
-            return redirect(url_for("panel.index", widok="czlonkowie",
-                                    czlonkowie="usunieci" if removed_view else None), code=303)
-        return view()
-
+        return read_member_directory(view, redirect_legacy=access_view and acknowledged, removed_view=removed_view)
     return write_member_panel(connection, user, acknowledged, invitation_status, view)
+
+
+def read_member_directory(view, *, redirect_legacy, removed_view):
+    if redirect_legacy:
+        return redirect(url_for("panel.index", widok="czlonkowie",
+                                czlonkowie="usunieci" if removed_view else None), code=303)
+    return view()
 
 
 def write_member_panel(connection, user, acknowledged, invitation_status, view):
