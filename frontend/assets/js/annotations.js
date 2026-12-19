@@ -1,10 +1,21 @@
 import { annotationExport } from './annotation-export.js';
 import {
-  anchorKey, anchorKeys, contextFor, corners, currentPanelView, currentView, intersect, isLegacyFaqArea, isSpace,
-  overlapsPrivateArea, projectRegion, projectSpace, rectangleReference, regionAnchors, regionLayout,
+  anchorKey, contextFor, corners, currentPanelView, currentView, intersect,
+  overlapsPrivateArea, rectangleReference, regionAnchors, regionLayout,
   targetSelector, visibleRect, visibleTargets,
 } from './components/annotations/selection.js?v=faq-legacy-anchors';
+import {
+  dialogDock, directThreadPosition, discussionAnchor, draftDiscussionPosition, markerPosition, markerRect,
+  savedDiscussionPosition,
+} from './components/annotations/position.js';
 import { createAnnotationView } from './components/annotations/view.js';
+
+const missingAnchorMessage = {
+  legacy: 'Zaznaczenie pochodzi ze starszego układu FAQ. Poniżej jest zapisany wycinek.',
+  space: 'Tego pustego miejsca nie da się teraz wskazać. Poniżej jest oryginalny wycinek.',
+  region: 'Poniżej jest oryginalny wycinek zaznaczenia.',
+  element: 'Element nie jest widoczny w tym widoku. Poniżej jest zapisany wycinek.',
+};
 
 const sessionUrl = '/panel?widok=sesja-adnotacji';
 async function canAnnotate() {
@@ -110,82 +121,49 @@ async function start() {
     return document.body.classList.contains('annotations-mode');
   }
 
-  function findAnchors(entry) {
-    const targets = new Map(visibleTargets().map(node => [anchorKey(contextFor(node)), node]));
-    return anchorKeys(entry).map(key => targets.get(key)).filter(Boolean);
+  function positionContext() {
+    const modal = dialog.open ? dialog : library;
+    const { kind, rect } = dialog.open
+      ? draftDiscussionPosition(capturedRegion, capturedElement)
+      : savedDiscussionPosition(selectedEntry);
+    const visible = Boolean(modal.open && rect);
+    const direct = modal === library && Boolean(directTrigger);
+    renderContext(modal, kind, visible ? rect : null, direct);
+    positionDiscussion(modal, visible ? rect : null, direct);
   }
 
-  function dockDialog(modal, rect) {
-    const verticalSpace = { top: rect.top, bottom: innerHeight - rect.bottom };
-    const side = rect.left > innerWidth - rect.right ? 'left' : 'right';
-    const sideSpace = side === 'left' ? rect.left : innerWidth - rect.right;
-    if (sideSpace >= 330) {
-      modal.dataset.dock = side;
-      modal.style.setProperty('--dock-width', `${Math.min(420, sideSpace - 32)}px`);
-    } else {
-      const edge = verticalSpace.top > verticalSpace.bottom ? 'top' : 'bottom';
+  function renderContext(modal, kind, rect, direct) {
+    const visible = Boolean(rect);
+    const area = kind !== 'element';
+    modal.classList.toggle('annotations-context', visible);
+    outline.classList.toggle('annotations-outline-context', visible && !area && !direct);
+    outline.classList.toggle('annotations-outline-region', visible && area);
+    missingAnchor.hidden = !selectedEntry || visible;
+    missingAnchor.textContent = missingAnchorMessage[kind];
+    drawOutline(rect);
+    if (direct) {
+      detail.querySelector('[data-saved-preview]').hidden = visible;
+      detail.querySelector('[data-location]').hidden = visible;
+    }
+  }
+
+  function positionDiscussion(modal, rect, direct) {
+    if (direct || !rect) delete modal.dataset.dock;
+    if (direct) {
+      placeDirectThread();
+    } else if (rect) {
+      const { edge, width, height } = dialogDock(rect);
       modal.dataset.dock = edge;
-      modal.style.setProperty('--dock-height', `${Math.max(168, Math.min(innerHeight - 32, verticalSpace[edge] - 32))}px`);
+      if (width !== undefined) modal.style.setProperty('--dock-width', `${width}px`);
+      else modal.style.setProperty('--dock-height', `${height}px`);
     }
   }
 
   function placeDirectThread() {
-    const marker = directTrigger?.getBoundingClientRect();
-    if (!marker) return;
-    const width = library.getBoundingClientRect().width;
-    const right = marker.right + 10;
-    const left = right + width <= innerWidth - 12 ? right
-      : marker.left - width >= 22 ? marker.left - width - 10 : (innerWidth - width) / 2;
-    library.style.setProperty('--thread-left', `${Math.max(12, Math.min(left, innerWidth - width - 12))}px`);
-    const top = Math.min(marker.top, innerHeight - library.offsetHeight - 12);
-    library.style.setProperty('--thread-top', `${Math.max(12, top)}px`);
-  }
-
-  function positionContext() {
-    const modal = dialog.open ? dialog : library;
-    const space = !dialog.open && selectedEntry && isSpace(selectedEntry.target);
-    const savedRegion = !dialog.open && selectedEntry?.target.startsWith('region|');
-    const legacyFaqArea = !dialog.open && selectedEntry && isLegacyFaqArea(selectedEntry);
-    const area = dialog.open ? Boolean(capturedRegion) : space || savedRegion;
-    let rect;
-    if (dialog.open && capturedRegion) {
-      rect = intersect(viewportRegion(), { left: 0, top: 0, right: innerWidth, bottom: innerHeight });
-    } else if (legacyFaqArea) {
-      const element = findAnchors(selectedEntry)[0];
-      if (element) rect = visibleRect(element);
-    } else if (space) {
-      rect = selectedEntry.view === currentView() && projectSpace(selectedEntry.target);
-    } else if (savedRegion) {
-      rect = projectRegion(selectedEntry);
-    } else {
-      const element = dialog.open ? capturedElement : selectedEntry && findAnchors(selectedEntry)[0];
-      if (element?.isConnected) rect = visibleRect(element);
-    }
-    const visible = Boolean(modal.open && rect);
-    const direct = modal === library && Boolean(directTrigger);
-    modal.classList.toggle('annotations-context', visible);
-    outline.classList.toggle('annotations-outline-context', visible && !area && !direct);
-    outline.classList.toggle('annotations-outline-region', visible && Boolean(area));
-    missingAnchor.hidden = !selectedEntry || visible;
-    missingAnchor.textContent = legacyFaqArea
-      ? 'Zaznaczenie pochodzi ze starszego układu FAQ. Poniżej jest zapisany wycinek.'
-      : space
-        ? 'Tego pustego miejsca nie da się teraz wskazać. Poniżej jest oryginalny wycinek.'
-        : savedRegion
-          ? 'Poniżej jest oryginalny wycinek zaznaczenia.'
-          : 'Element nie jest widoczny w tym widoku. Poniżej jest zapisany wycinek.';
-    drawOutline(visible ? rect : null);
-    if (direct) {
-      detail.querySelector('[data-saved-preview]').hidden = visible;
-      detail.querySelector('[data-location]').hidden = visible;
-      delete modal.dataset.dock;
-      placeDirectThread();
-    }
-    if (!visible) {
-      delete modal.dataset.dock;
-      return;
-    }
-    if (!direct) dockDialog(modal, rect);
+    const marker = directTrigger.getBoundingClientRect();
+    const { left, top } = directThreadPosition(marker, library.getBoundingClientRect().width, library.offsetHeight);
+    library.style.setProperty('--thread-left', `${left}px`);
+    library.style.setProperty('--thread-top', `${top}px`);
   }
 
   function showEntry(entry, trigger, direct = false) {
@@ -211,12 +189,7 @@ async function start() {
       if (direct) library.show();
       else library.showModal();
     }
-    if (!isSpace(entry.target)) {
-      const anchors = findAnchors(entry);
-      if ((!direct && isLegacyFaqArea(entry)) || !anchors.some(visibleRect)) {
-        anchors[0]?.scrollIntoView({ block: 'center', inline: 'nearest' });
-      }
-    }
+    discussionAnchor(entry, direct)?.scrollIntoView({ block: 'center', inline: 'nearest' });
     positionContext();
     library.scrollTop = 0;
     libraryTitle.focus({ preventScroll: true });
@@ -343,27 +316,6 @@ async function start() {
     positionContext();
   }
 
-  function markerPosition(rect, width, height, occupied) {
-    const gap = 4;
-    const offsets = [0, -1, 1, -2, 2];
-    const left = Math.max(0, Math.min(innerWidth - width, rect.right - 14));
-    const top = Math.max(0, Math.min(innerHeight - height, rect.top - 10));
-    for (const row of offsets) {
-      for (const column of offsets) {
-        const x = left + column * (width + gap);
-        const y = top + row * (height + gap);
-        const right = x + width;
-        const bottom = y + height;
-        if (x < 0 || y < 0 || right > innerWidth || bottom > innerHeight) continue;
-        const overlaps = occupied.some(other =>
-          x < other.right + gap && right + gap > other.x &&
-          y < other.bottom + gap && bottom + gap > other.y);
-        if (!overlaps) return { x, y, right, bottom };
-      }
-    }
-    return null;
-  }
-
   function positionMarkers() {
     if (layoutFrame) return;
     layoutFrame = requestAnimationFrame(() => {
@@ -374,15 +326,7 @@ async function start() {
       const occupied = [];
       for (const button of markers.children) {
         const entry = { view: button.dataset.view, target: button.dataset.target, created_at: button.dataset.createdAt };
-        const anchoredRect = () => anchorKeys(entry).map(key => positions.get(key)).find(Boolean);
-        let rect;
-        if (isLegacyFaqArea(entry)) {
-          rect = anchoredRect();
-        } else if (isSpace(entry.target)) {
-          rect = entry.view === currentView() && projectSpace(entry.target, targets);
-        } else {
-          rect = projectRegion(entry) || anchoredRect();
-        }
+        const rect = markerRect(entry, positions, targets);
         button.hidden = !rect;
         if (!rect) continue;
         const position = markerPosition(rect, button.offsetWidth, button.offsetHeight, occupied);
@@ -525,12 +469,6 @@ async function start() {
     capturedElement = element;
     capturedRegion = null;
     openDraft(contextFor(element));
-  }
-
-  function viewportRegion() {
-    return { left: capturedRegion.left - scrollX, top: capturedRegion.top - scrollY,
-      right: capturedRegion.left + capturedRegion.width - scrollX,
-      bottom: capturedRegion.top + capturedRegion.height - scrollY };
   }
 
   function openDraft({ view, target }) {
