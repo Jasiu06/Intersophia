@@ -67,9 +67,11 @@ class PostgresAnnotationExportTests(unittest.TestCase):
         base = self.app.config["PUBLIC_ORIGIN"]
         path = f"/panel?widok=adnotacje&watek={annotation_id}&publikacja="
         publisher = Mock()
+        create_started = Event()
         allow_create_to_finish = Event()
 
         def finish_create(_title, _body):
+            create_started.set()
             if not allow_create_to_finish.wait(timeout=15):
                 raise TimeoutError("Test did not release GitHub creation")
             return 71
@@ -104,6 +106,7 @@ class PostgresAnnotationExportTests(unittest.TestCase):
                 self.assertEqual((len(done), len(pending)), (1, 1))
                 checking = done.pop().result()
                 self.assertEqual((checking.status_code, checking.json), (200, {"state": "checking", "url": None}))
+                self.assertTrue(create_started.wait(timeout=5), "The reserved GitHub creation did not start")
                 reserve.assert_called_once()
                 publisher.create.assert_called_once()
                 publisher.find.assert_called_once()
