@@ -101,6 +101,7 @@ async function start() {
   let entries = [];
   let listAttempt = 0;
   let layoutFrame;
+  let contextFrame;
   let draft;
   let imageBlob;
   let previewUrl;
@@ -698,8 +699,12 @@ async function start() {
     highlight(next);
   }, true);
   function updatePositions() {
-    if (dialog.open || library.open) positionContext();
-    else if (!regionInput.hidden && !regionStart) highlight(focusedElement);
+    if (dialog.open || library.open) {
+      contextFrame ??= requestAnimationFrame(() => {
+        contextFrame = null;
+        if (dialog.open || library.open) positionContext();
+      });
+    } else if (!regionInput.hidden && !regionStart) highlight(focusedElement);
     else positionMarkers();
   }
   window.addEventListener('scroll', updatePositions, true);
